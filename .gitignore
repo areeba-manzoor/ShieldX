@@ -155,3 +155,29 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# ShieldX - Environment files
+.env
+.env.*
+!.env.example
+
+# Frontend and Backend dependencies
+frontend/node_modules/
+backend/node_modules/
+
+# Build outputs
+frontend/dist/
+backend/dist/
+frontend/build/
+backend/build/
+
+# IDE settings
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.temp
