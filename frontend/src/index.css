@@ -1,0 +1,318 @@
+@import "@fontsource-variable/inter";
+@import "tailwindcss";
+
+/* SHIELD-X design + motion tokens (Phase 2, mobile/motion pass) */
+:root {
+  --sx-bg: #080d18;
+  --sx-bg-secondary: #0d1423;
+  --sx-surface: #111b2d;
+  --sx-elevated: #17243a;
+  --sx-primary: #3b82f6;
+  --sx-cyan: #22d3ee;
+  --sx-text: #f1f5f9;
+  --sx-text-secondary: #94a3b8;
+  --sx-border: #1e2c44;
+  --sx-border-strong: #2b3d5c;
+  --sx-critical: #ef4444;
+  --sx-high: #f97316;
+  --sx-medium: #f59e0b;
+  --sx-low: #3b82f6;
+  --sx-info: #94a3b8;
+  --sx-success: #34d399;
+
+  /* Motion: one easing curve, three durations. No bounce, no neon. */
+  --sx-ease: cubic-bezier(.22, 1, .36, 1);
+  --sx-duration-fast: 150ms;   /* hover / press / border */
+  --sx-duration-base: 250ms;   /* dropdown, dialog, toast, drawer */
+  --sx-duration-slow: 450ms;   /* page enter, bars */
+  --sx-duration-reveal: 600ms; /* scroll reveal */
+
+  /* Layout */
+  --sx-gutter: 1rem;           /* page side padding on mobile */
+  --sx-radius-sm: 8px;
+  --sx-radius: 10px;
+  --sx-radius-lg: 12px;
+  --sx-radius-xl: 16px;
+  --sx-shadow-pop: 0 24px 48px -12px rgba(0, 0, 0, .55), 0 4px 16px rgba(0, 0, 0, .35);
+  --sx-shadow-card: 0 1px 2px rgba(0, 0, 0, .25);
+}
+@media (min-width: 640px) {
+  :root { --sx-gutter: 1.5rem; }
+}
+
+@theme {
+  --font-sans: "Inter Variable", Inter, ui-sans-system, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --color-sx-bg: #080d18;
+  --color-sx-secondary: #0d1423;
+  --color-sx-surface: #111b2d;
+  --color-sx-elevated: #17243a;
+  --color-sx-primary: #3b82f6;
+  --color-sx-cyan: #22d3ee;
+  --color-sx-text: #f1f5f9;
+  --color-sx-muted: #94a3b8;
+  --color-sx-border: #1e2c44;
+  --color-sx-border-strong: #2b3d5c;
+}
+
+html { scroll-behavior: smooth; }
+
+/*
+ * SAFETY NET ONLY — this is not the fix.
+ * The root fix for the mobile layout-viewport expansion (390px device
+ * rendering at 458–600px) is min-width:0 on grid/flex children below,
+ * plus min-w-0/max-w-full scroll wrappers in ui.tsx, so wide content
+ * (tables, code, long URLs) scrolls or wraps inside its container
+ * instead of forcing the page wider. overflow-x:clip here only stops
+ * any residual stray element from creating a horizontal scrollbar;
+ * `clip` (unlike `hidden`) does not create a scroll container, so
+ * position:sticky headers keep working.
+ */
+html, body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+#root { min-width: 0; max-width: 100%; }
+
+body {
+  background-color: var(--sx-bg);
+  color: var(--sx-text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  /* Long unbreakable strings (repo URLs, file paths, rule ids) wrap
+     instead of widening their container. `anywhere` only breaks when
+     a word genuinely cannot fit, so normal prose is unaffected. */
+  overflow-wrap: anywhere;
+}
+::selection { background: rgba(59,130,246,.35); }
+:focus-visible { outline: 2px solid var(--sx-cyan); outline-offset: 2px; border-radius: 4px; }
+
+/*
+ * ROOT FIX: grid and flex items default to min-width:auto, i.e. they
+ * refuse to shrink below their min-content size. One min-w-[720px]
+ * table, code block or hero visual inside a grid/flex therefore
+ * stretches the whole page. :where() keeps specificity at zero, so
+ * any explicit Tailwind min-w-* utility on the child still wins, and
+ * shrink-0 (flex-shrink) is untouched — badges/buttons keep their size.
+ */
+:where(.grid) > *,
+:where(.flex) > *,
+:where(.inline-flex) > * {
+  min-width: 0;
+}
+
+/* Media never exceeds its container. */
+img, video, svg, canvas, iframe {
+  max-width: 100%;
+}
+img, video { height: auto; }
+
+/*
+ * Code / pre: scroll inside their own box, never widen the page.
+ * Components wrap these in overflow-x-auto; this caps any bare <pre>
+ * a page might render directly.
+ */
+pre {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-wrap: normal; /* code keeps its own line structure */
+}
+code { overflow-wrap: anywhere; }
+pre code { overflow-wrap: normal; }
+
+/* Prose containers: break long words/URLs rather than overflow. */
+.sx-prose, p, li, td, th, dd, dt, figcaption, blockquote {
+  overflow-wrap: anywhere;
+}
+
+/* 44px minimum touch target helper (WCAG 2.5.8 / platform guidance). */
+.sx-touch {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+/* Typography scale — fluid, with minimums that fit a 320px viewport. */
+.sx-display { font-size: clamp(1.875rem, 8.5vw, 4rem); line-height: 1.06; letter-spacing: -0.03em; font-weight: 800; }
+.sx-h1 { font-size: clamp(1.375rem, 5.5vw, 2rem); line-height: 1.15; letter-spacing: -0.02em; font-weight: 750; }
+.sx-h2 { font-size: 1.0625rem; line-height: 1.35; letter-spacing: -0.01em; font-weight: 700; }
+@media (min-width: 640px) {
+  .sx-h2 { font-size: 1.125rem; }
+}
+.sx-meta { font-size: .75rem; line-height: 1.45; color: var(--sx-text-secondary); }
+
+/*
+ * Ambient background: subtle radial lighting on a ::before layer that
+ * drifts very slowly (transform only — cheap, no repaint of content).
+ * The host gets position:relative + isolation so the layer sits behind
+ * content but above ancestor backgrounds; no overflow is set here, so
+ * sticky descendants and dropdowns inside <main> are unaffected.
+ */
+.sx-ambient {
+  position: relative;
+  isolation: isolate;
+}
+.sx-ambient::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(720px 360px at 78% -8%, rgba(34,211,238,.045), transparent 62%),
+    radial-gradient(820px 420px at 8% -12%, rgba(59,130,246,.06), transparent 60%);
+  animation: sx-ambient-drift 24s ease-in-out infinite alternate;
+}
+@keyframes sx-ambient-drift {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to   { transform: translate3d(-2.5%, 1.5%, 0) scale(1.06); }
+}
+/* Drift is a desktop nicety: off on small screens (battery + paint). */
+@media (max-width: 639px) {
+  .sx-ambient::before { animation: none; }
+}
+.sx-grid-bg {
+  background-image:
+    linear-gradient(rgba(148,163,184,.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148,163,184,.035) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, black 30%, transparent 78%);
+}
+@layer components {
+  .sx-card {
+    background: var(--sx-surface);
+    border: 1px solid var(--sx-border);
+    border-radius: var(--sx-radius-lg);
+    box-shadow: var(--sx-shadow-card);
+    min-width: 0;
+  }
+  .sx-card-hover {
+    transition: border-color var(--sx-duration-fast) var(--sx-ease),
+                transform var(--sx-duration-fast) var(--sx-ease);
+  }
+  .sx-card-hover:hover { border-color: var(--sx-border-strong); }
+}
+
+/* ------------------------------- Motion ---------------------------------- */
+/* Scroll reveal (see components/motion.tsx Reveal). will-change is only
+   applied while the element is waiting/animating, then dropped. */
+.sx-reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity var(--sx-duration-reveal) var(--sx-ease),
+              transform var(--sx-duration-reveal) var(--sx-ease);
+  will-change: opacity, transform;
+}
+.sx-reveal-visible {
+  opacity: 1;
+  transform: none;
+  will-change: auto;
+}
+
+@keyframes sx-page-enter {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+.sx-page-enter { animation: sx-page-enter var(--sx-duration-slow) var(--sx-ease) both; }
+
+/* Legacy entrance used across pages — now with a gentle rise. */
+@keyframes sx-fade-up {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: none; }
+}
+.sx-fade-up { animation: sx-fade-up var(--sx-duration-slow) var(--sx-ease) both; }
+
+@keyframes sx-fade-in { from { opacity: 0; } to { opacity: 1; } }
+.sx-fade-in { animation: sx-fade-in var(--sx-duration-base) var(--sx-ease) both; }
+
+@keyframes sx-pop-in {
+  from { opacity: 0; transform: translateY(4px) scale(.98); }
+  to   { opacity: 1; transform: none; }
+}
+.sx-pop-in {
+  animation: sx-pop-in var(--sx-duration-base) var(--sx-ease) both;
+  transform-origin: top center;
+}
+
+@keyframes sx-drawer-in {
+  from { transform: translateX(-100%); }
+  to   { transform: none; }
+}
+.sx-drawer-in { animation: sx-drawer-in var(--sx-duration-base) var(--sx-ease) both; }
+@keyframes sx-drawer-in-right {
+  from { transform: translateX(100%); }
+  to   { transform: none; }
+}
+.sx-drawer-in-right { animation: sx-drawer-in-right var(--sx-duration-base) var(--sx-ease) both; }
+
+/* Score / severity bars: scaleX from the left edge. Apply to the fill
+   element (its width stays the final value); delay via inline style. */
+@keyframes sx-bar-grow {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+.sx-bar-grow {
+  transform-origin: left center;
+  animation: sx-bar-grow 800ms var(--sx-ease) both;
+}
+
+@keyframes sx-pulse-dot { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+.sx-pulse-dot { animation: sx-pulse-dot 1.6s ease-in-out infinite; }
+@keyframes sx-toast-in {
+  from { opacity: 0; transform: translateY(8px) scale(.98); }
+  to   { opacity: 1; transform: none; }
+}
+.sx-toast-in { animation: sx-toast-in var(--sx-duration-base) var(--sx-ease) both; }
+@keyframes sx-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+.sx-skeleton {
+  background: linear-gradient(100deg, #111b2d 40%, #1a2942 50%, #111b2d 60%);
+  background-size: 200% 100%;
+  animation: sx-shimmer 1.4s linear infinite;
+  border-radius: var(--sx-radius-sm);
+  max-width: 100%;
+}
+
+/*
+ * Reduced motion: disable every animation/transition in the app,
+ * including Tailwind's transition utilities and the reveal/page-enter
+ * transforms. Reveal also short-circuits in JS (motion.tsx), and
+ * sx-reveal is forced visible here so content can never stay hidden.
+ */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .sx-fade-up, .sx-page-enter, .sx-fade-in, .sx-pop-in,
+  .sx-drawer-in, .sx-drawer-in-right, .sx-bar-grow,
+  .sx-toast-in, .sx-pulse-dot, .sx-skeleton,
+  .sx-ambient::before {
+    animation: none !important;
+  }
+  .sx-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+    will-change: auto;
+  }
+}
+
+/* Thin scrollbars for tables/panels */
+.sx-scroll::-webkit-scrollbar { height: 8px; width: 8px; }
+.sx-scroll::-webkit-scrollbar-thumb { background: #24365a; border-radius: 8px; }
+.sx-scroll::-webkit-scrollbar-track { background: transparent; }
+.sx-scroll { scrollbar-width: thin; scrollbar-color: #24365a transparent; }
+/* Hide scrollbar chrome on tab strips while keeping them scrollable. */
+.sx-no-scrollbar { scrollbar-width: none; }
+.sx-no-scrollbar::-webkit-scrollbar { display: none; }
+
+@media print {
+  body { background: #fff; color: #0f172a; }
+  .no-print { display: none !important; }
+  .print-area, .print-area * { color: #0f172a !important; border-color: #cbd5e1 !important; background: #fff !important; box-shadow: none !important; }
+  .print-area a { text-decoration: none; }
+  .sx-ambient::before { display: none; }
+  .sx-reveal { opacity: 1; transform: none; }
+}
