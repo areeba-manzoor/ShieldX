@@ -28,21 +28,21 @@ const FEATURES: Feature[] = [
     title: 'Source Code Security Analysis',
     what: 'Established scanner rules inspect your source code for injection flaws, weak authentication, unsafe file handling, exposed secrets and insecure configuration — the weaknesses that commonly ship with fast, AI-assisted development.',
     value: 'You catch real, known vulnerability patterns before deployment instead of discovering them after an incident.',
-    points: ['Static analysis with established rule sets', 'Exposed-secret detection with redacted evidence', 'Dependency checks for supported projects'],
+    points: ['Static analysis with established rule sets', 'Gitleaks secret detection results', 'Dependency checks when a supported lockfile is present'],
   },
   {
     icon: GitBranch, visual: 'repo',
     title: 'Repository-Based Security Scanning',
-    what: 'You submit a Git repository URL you own or are authorized to scan. The repository is validated and cloned into an isolated environment — your code is analyzed, never executed.',
-    value: 'No ZIP uploads, no pasted tokens, no local setup. One authorized URL is all a scan needs.',
-    points: ['Authorized repositories only', 'Strict URL validation, tokens never accepted in the URL', 'Isolated analysis, repository code is not run'],
+    what: 'You submit a public GitHub repository URL you own or are authorized to scan. The backend retrieves the default branch and runs the configured scanners synchronously.',
+    value: 'No ZIP uploads or pasted tokens. The current backend supports public GitHub repositories only.',
+    points: ['Public github.com HTTPS URLs only', 'Private repositories are not supported', 'Scan results return after processing; no live stage updates'],
   },
   {
     icon: Bug, visual: 'evidence',
-    title: 'Evidence-Based Vulnerability Detection',
-    what: 'Every finding is produced by a real scanner and carries its rule, category, exact file and line, and redacted evidence. If there is no scanner evidence, SHIELD-X makes no claim.',
-    value: 'You can open the exact line, see why it was flagged, and trust that findings are not invented.',
-    points: ['Rule, file and line on every finding', 'Secrets redacted from stored evidence', 'No evidence, no claim'],
+    title: 'Scanner-Reported Findings',
+    what: 'Normalized findings include scanner, rule, severity, description, recommendation, and file/line when provided. The findings table does not store confidence or category; scanner report JSON may contain additional output.',
+    value: 'You can inspect the original scanner description and available location without presenting missing fields as known.',
+    points: ['Scanner description and available location', 'Severity and rule metadata when provided', 'Additional scanner output is retained in report JSON'],
   },
   {
     icon: Gauge, visual: 'severity',
@@ -54,30 +54,30 @@ const FEATURES: Feature[] = [
   {
     icon: Sparkles, visual: 'ai',
     title: 'AI-Assisted Finding Explanations',
-    what: 'AI explains each scanner finding in plain language — what it is, why it matters, and what could happen if it is exploited. The AI works from minimal, redacted finding context and never invents vulnerabilities or evidence.',
+    what: 'The scan report may return AI explanation and impact content for scanner findings. This advisory content is displayed separately from the original scanner result.',
     value: 'Beginners and solo developers understand findings without needing a security specialist to translate them.',
-    points: ['Plain-language impact explanation', 'Minimal, redacted context sent to AI', 'Detection stays with real scanners'],
+    points: ['Plain-language impact explanation', 'Selected finding fields sent to AI with pattern-based redaction', 'Detection stays with real scanners'],
   },
   {
     icon: Wrench, visual: 'fix',
     title: 'Remediation Recommendations',
-    what: 'Each finding comes with step-by-step fix guidance and secure-code direction, plus how to verify the fix. A finding counts as resolved only when a follow-up scan no longer detects it.',
-    value: 'You know exactly what to change — and you can prove the issue is actually gone.',
-    points: ['Step-by-step fix guidance', 'Secure-code direction, not just warnings', 'Re-scan verification before anything is marked resolved'],
+    what: 'Findings can include a scanner recommendation and, when matched from the report JSON, a separate AI explanation, impact, and remediation. The backend does not provide verification results.',
+    value: 'The source scanner result remains distinguishable from advisory AI text.',
+    points: ['Original scanner recommendation', 'AI guidance is shown only when returned and matched', 'Follow-up verification and re-scan are not exposed by the current API'],
   },
   {
     icon: ListChecks, visual: 'manage',
     title: 'Security Findings Management',
-    what: 'All findings live in one workspace with search, severity and category filters, sorting and pagination, and a detail view for every issue.',
+    what: 'Findings live in one workspace with search, severity, status, project and scan filters, sorting and pagination. Category and confidence filters are unavailable for live API data because those fields are not stored.',
     value: 'Large scans stay manageable, and nothing important gets lost in a raw scanner output file.',
-    points: ['Search, filter and sort findings', 'Detail view with evidence and guidance', 'Track open and resolved issues across scans'],
+    points: ['Search, filter and sort findings', 'Detail view with original scanner data and available AI guidance', 'Finding status updates are not exposed by the current API'],
   },
   {
     icon: FileBarChart2, visual: 'report',
     title: 'Scan History and Reports',
-    what: 'Every scan is kept in your history, scans can be compared to see what is new, still present or resolved, and each scan produces a structured security report you can print or save as PDF.',
-    value: 'You can show progress over time and share a clear report with your team.',
-    points: ['Full scan history with comparison', 'Checks performed — and not performed — stated honestly', 'Print / save-as-PDF report'],
+    what: 'Scan history and the returned report are available in the dashboard. The frontend can compare available completed scans, but the backend does not expose re-scan or fix-verification operations.',
+    value: 'Review returned scan data and print or save the report.',
+    points: ['Scan history from the backend', 'Comparison derived from available completed scan records', 'Print / save-as-PDF report'],
   },
 ];
 
@@ -95,9 +95,9 @@ function FeatureVisual({ kind, icon: Icon }: { kind: Feature['visual']; icon: Lu
         </>)}
         {kind === 'code' && <span className="rounded-full border border-[#2B3D5C] bg-[#0D1423] px-3 py-1 font-mono text-[11px] text-[#94A3B8]">src/ · rules · dependencies</span>}
         {kind === 'repo' && <span className="max-w-full truncate rounded-full border border-[#2B3D5C] bg-[#0D1423] px-3 py-1 font-mono text-[11px] text-[#94A3B8]">github.com/you/your-repo</span>}
-        {kind === 'evidence' && <span className="rounded-full border border-[#2B3D5C] bg-[#0D1423] px-3 py-1 font-mono text-[11px] text-[#94A3B8]">file · line · rule · evidence</span>}
+        {kind === 'evidence' && <span className="rounded-full border border-[#2B3D5C] bg-[#0D1423] px-3 py-1 font-mono text-[11px] text-[#94A3B8]">scanner · rule · location</span>}
         {kind === 'ai' && <span className="rounded-full border border-cyan-500/30 bg-cyan-500/8 px-3 py-1 text-[11px] font-medium text-cyan-100">Scanners detect · AI explains</span>}
-        {kind === 'fix' && <span className="rounded-full border border-[#2B3D5C] bg-[#0D1423] px-3 py-1 text-[11px] text-[#94A3B8]">Fix → re-scan → verified</span>}
+        {kind === 'fix' && <span className="rounded-full border border-[#2B3D5C] bg-[#0D1423] px-3 py-1 text-[11px] text-[#94A3B8]">Scanner data + AI guidance</span>}
         {kind === 'manage' && <span className="rounded-full border border-[#2B3D5C] bg-[#0D1423] px-3 py-1 text-[11px] text-[#94A3B8]">Search · filter · sort</span>}
         {kind === 'report' && <span className="rounded-full border border-[#2B3D5C] bg-[#0D1423] px-3 py-1 text-[11px] text-[#94A3B8]">History · compare · report</span>}
       </div>
@@ -111,7 +111,7 @@ export function Features() {
       <PublicHero
         eyebrow="Features"
         title={<>Everything SHIELD-X does, <span className="text-[#22D3EE]">in detail</span></>}
-        body="SHIELD-X is an AI-assisted application security platform, currently a hackathon prototype. Its scanner, VibeGuard, analyzes authorized Git repositories with real security tools — and AI explains every finding so developers can act on it. Here is each capability, honestly scoped."
+        body="SHIELD-X is an AI-assisted application security platform, currently a prototype. It scans supported public GitHub repositories and presents returned scanner findings with any matched AI guidance."
       >
         <div className="flex flex-col gap-3 min-[430px]:flex-row min-[430px]:flex-wrap">
           <LinkButton to="/login?tab=register" className="min-h-12 w-full px-6 py-3.5 text-base min-[430px]:w-auto">
@@ -163,7 +163,7 @@ export function Features() {
 
       <FinalCta
         title="See it on your own code."
-        body="Connect an authorized repository and review evidence-backed findings with AI-assisted guidance."
+        body="Connect an authorized public GitHub repository and review the completed scan results."
         secondaryLabel="How It Works"
         secondaryTo="/how-it-works"
       />

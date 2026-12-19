@@ -8,8 +8,8 @@ import { FinalCta, PublicHero } from '../components/public';
 
 /**
  * Dedicated How It Works page (#/how-it-works): the complete six-step
- * workflow as a visual timeline. The scanner-vs-AI boundary is labelled on
- * every step — real scanners detect, AI only explains.
+ * workflow as a visual timeline. Live scan processing is synchronous; this
+ * page describes the available request and result flow, not live stages.
  */
 interface Step {
   icon: LucideIcon;
@@ -22,33 +22,33 @@ interface Step {
 const STEPS: Step[] = [
   {
     icon: GitBranch, title: 'Connect Repository', actor: 'You',
-    body: 'Sign in and submit a Git repository URL you own or have explicit permission to scan. That URL is the only submission method — no ZIP uploads, and you are never asked to paste a personal access token.',
+    body: 'Sign in and submit a public GitHub repository URL you own or have explicit permission to scan. The current backend does not accept private repositories or ZIP uploads.',
     detail: 'Only scan repositories you are authorized to assess.',
   },
   {
     icon: ShieldCheck, title: 'Validate Repository', actor: 'Platform',
-    body: 'The platform validates the URL format and checks whether the repository can be processed safely. Private repositories require secure provider authorization, and the code is cloned into an isolated environment.',
-    detail: 'Repository content is treated as untrusted — scripts and hooks are not executed.',
+    body: 'The backend accepts public github.com HTTPS repository URLs and retrieves the repository default branch for scanning.',
+    detail: 'Private repository access and branch selection are not currently supported.',
   },
   {
     icon: ScanSearch, title: 'Security Analysis', actor: 'Scanners',
-    body: 'Configured security scanners analyze the supported source code and security indicators: static code rules, exposed-secret detection and dependency checks for supported projects. This is where vulnerabilities are actually detected.',
-    detail: 'Detection is done by real scanning tools — never by AI guessing.',
+    body: 'The synchronous scan runs Semgrep and Gitleaks; npm audit runs when a root package-lock.json is present and is otherwise skipped.',
+    detail: 'The API does not provide live scanner-stage updates. Skipped scanners are not completed checks.',
   },
   {
     icon: Bug, title: 'Review Findings', actor: 'Platform',
-    body: 'Findings are normalized into one consistent format and organized by severity, category, evidence and exact file location, so you can see precisely what was flagged and where.',
-    detail: 'Every finding carries its rule, file, line and redacted evidence.',
+    body: 'Returned findings include scanner data such as severity, title, description and recommendation, with file and line when available.',
+    detail: 'Category, confidence and code evidence are not stored in the live finding response.',
   },
   {
     icon: Sparkles, title: 'AI-Assisted Explanations', actor: 'AI',
-    body: 'AI explains each actual scanner finding in plain language: what it is, its possible impact, and the recommended remediation. It works from minimal, redacted context and does not invent findings or evidence.',
-    detail: 'AI explains scanner results — it does not independently detect vulnerabilities.',
+    body: 'The scan report may include AI explanation, impact and remediation content associated with scanner findings.',
+    detail: 'AI content is shown separately from the original scanner finding when its mapping is unambiguous.',
   },
   {
     icon: FileBarChart2, title: 'Reports and Remediation', actor: 'You',
-    body: 'Review the findings, apply the recommended fixes, and access the structured scan report. Then re-scan: a finding counts as resolved only when a follow-up scan no longer detects it.',
-    detail: 'Scan history and comparison show what is new, still present, or resolved.',
+    body: 'Review the returned findings and report, then use scan history and the frontend comparison view to inspect available completed scans.',
+    detail: 'The backend does not expose a re-scan endpoint or verified-fix results.',
   },
 ];
 
@@ -64,8 +64,8 @@ export function HowItWorks() {
     <div className="sx-page-enter min-w-0">
       <PublicHero
         eyebrow="How It Works"
-        title={<>From repository URL to <span className="text-[#22D3EE]">verified fix</span></>}
-        body="Six steps, with a clear boundary throughout: real security scanners detect vulnerabilities, and AI only helps you understand and remediate what the scanners found."
+        title={<>From repository URL to <span className="text-[#22D3EE]">scan results</span></>}
+        body="Submit a supported public GitHub repository and review the completed scan results. Processing is synchronous; live pipeline progress and verified-fix results are not available."
       >
         <div className="flex flex-col gap-3 min-[430px]:flex-row min-[430px]:flex-wrap">
           <LinkButton to="/login?tab=register" className="min-h-12 w-full px-6 py-3.5 text-base min-[430px]:w-auto">
@@ -119,8 +119,8 @@ export function HowItWorks() {
                 <ScanSearch size={18} className="shrink-0 text-emerald-400" aria-hidden /> What scanners do
               </h2>
               <p className="mt-2.5 text-sm leading-relaxed break-words text-[#94A3B8]">
-                Detect. Every vulnerability SHIELD-X reports comes from a real security
-                scanning tool, with rule-based evidence you can inspect.
+                Scanner results are returned with the metadata the backend stores,
+                including descriptions and recommendations when available.
               </p>
             </div>
             <div className="sx-card min-w-0 p-5 sm:p-6">
@@ -128,8 +128,8 @@ export function HowItWorks() {
                 <Sparkles size={18} className="shrink-0 text-[#22D3EE]" aria-hidden /> What AI does
               </h2>
               <p className="mt-2.5 text-sm leading-relaxed break-words text-[#94A3B8]">
-                Explain. AI translates scanner findings into plain language — impact,
-                remediation and verification — and never invents findings of its own.
+                AI report content can explain a scanner finding and offer impact or
+                remediation guidance when returned by the backend.
               </p>
             </div>
           </div>
@@ -142,7 +142,7 @@ export function HowItWorks() {
 
       <FinalCta
         title="Ready to scan your repository?"
-        body="Start with an authorized repository URL and review your first evidence-backed findings."
+        body="Start with an authorized public GitHub repository URL and review the completed scan results."
         secondaryLabel="Explore Features"
         secondaryTo="/features"
       />

@@ -168,19 +168,40 @@ export function SeverityBadge({ severity }: { severity: Severity }) {
 }
 export function StatusPill({ status }: { status: ScanStatus | FindingStatus }) {
   const map: Record<string, string> = {
+    Pending: 'bg-slate-500/12 text-slate-300 border-slate-500/40',
+    Running: 'bg-cyan-500/12 text-cyan-300 border-cyan-500/40',
     Completed: 'bg-emerald-500/12 text-emerald-300 border-emerald-500/40',
+    Partial: 'bg-amber-500/12 text-amber-300 border-amber-500/40',
     Failed: 'bg-red-500/12 text-red-300 border-red-500/40',
     Open: 'bg-amber-500/12 text-amber-300 border-amber-500/40',
     Fixed: 'bg-emerald-500/12 text-emerald-300 border-emerald-500/40',
+    Accepted: 'bg-slate-500/12 text-slate-300 border-slate-500/40',
     Ignored: 'bg-slate-500/12 text-slate-300 border-slate-500/40',
     'False Positive': 'bg-slate-500/12 text-slate-300 border-slate-500/40',
   };
   const cls = map[status] ?? 'bg-cyan-500/12 text-cyan-300 border-cyan-500/40';
-  const live = status !== 'Completed' && status !== 'Failed' && !map[status];
+  const live = status === 'Running';
   return (
     <span className={`inline-flex max-w-full shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium whitespace-nowrap ${cls}`}>
       <span className={`h-1.5 w-1.5 shrink-0 rounded-full bg-current ${live ? 'sx-pulse-dot' : ''}`} aria-hidden />
       {status}
+    </span>
+  );
+}
+
+export function ScannerStatusBadge({ status }: { status: string }) {
+  const normalized = status.toLowerCase();
+  const cls = normalized === 'completed'
+    ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
+    : normalized === 'failed'
+      ? 'border-red-500/40 bg-red-500/10 text-red-300'
+      : normalized === 'skipped'
+        ? 'border-amber-500/40 bg-amber-500/10 text-amber-200'
+        : 'border-slate-500/40 bg-slate-500/10 text-slate-300';
+  const label = status ? `${status[0]?.toUpperCase()}${status.slice(1)}` : 'Unknown';
+  return (
+    <span className={`inline-flex shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${cls}`}>
+      {label}
     </span>
   );
 }
@@ -294,16 +315,16 @@ export function Dialog({ open, onClose, title, children, wide }: {
     </div>
   );
 }
-export function ConfirmDialog({ open, title, body, confirmLabel, onConfirm, onClose, busy }: {
+export function ConfirmDialog({ open, title, body, confirmLabel, onConfirm, onClose, busy, busyLabel = 'Working…' }: {
   open: boolean; title: string; body: ReactNode; confirmLabel: string;
-  onConfirm: () => void; onClose: () => void; busy?: boolean;
+  onConfirm: () => void; onClose: () => void; busy?: boolean; busyLabel?: string;
 }) {
   return (
     <Dialog open={open} onClose={onClose} title={title}>
       <div className="text-sm leading-relaxed text-[#CBD5E1]">{body}</div>
       <div className="mt-5 flex flex-wrap justify-end gap-2.5">
         <Button variant="secondary" className="flex-1 sm:flex-none" onClick={onClose} disabled={busy}>Cancel</Button>
-        <Button className="flex-1 sm:flex-none" onClick={onConfirm} disabled={busy}>{busy ? 'Working…' : confirmLabel}</Button>
+        <Button className="flex-1 sm:flex-none" onClick={onConfirm} disabled={busy}>{busy ? busyLabel : confirmLabel}</Button>
       </div>
     </Dialog>
   );

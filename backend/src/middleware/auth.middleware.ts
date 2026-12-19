@@ -23,8 +23,8 @@ export const requireAuth = async (
     const token = authHeader.replace("Bearer ", "").trim();
     const { data, error } = await supabase.auth.getUser(token);
 
-    if (error || !data.user) {
-      return res.status(401).json({ error: "Invalid or expired token" });
+    if (error || !data.user || !data.user.email_confirmed_at) {
+      return res.status(401).json({ error: "Invalid, expired, or unverified token" });
     }
 
     req.user = {

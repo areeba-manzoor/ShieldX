@@ -1,16 +1,7 @@
 /**
- * Legal page content — OFFICIAL, verbatim from the document supplied by the
- * project owner: "SHIELD-X Privacy Policy and Terms of Service", Version 1.0,
- * December 2026 (shield_x_term_and_conditions.docx). The supplied document
- * contains BOTH documents: Part 1 is the Privacy Policy, Part 2 is the Terms
- * of Service. Text below was extracted programmatically (python-docx) in
- * document order, including both tables, with no summarizing, rewriting or
- * removal. Bracketed placeholders (e.g. [privacy contact email]) appear in
- * the original and are preserved exactly — the owner must fill them before
- * launch. To update: replace the document in public/legal/, re-extract, and
- * regenerate this file; do not hand-edit legal wording here.
- * Original document: /legal/shield-x-privacy-and-terms.pdf (view) and
- * /legal/shield-x-privacy-and-terms.docx (download).
+ * Legal content scoped to the currently implemented prototype. It must be
+ * reviewed by the project owner and qualified counsel before release. Contact,
+ * jurisdiction, liability, and website placeholders still require completion.
  */
 export type LegalBlock =
   | { kind: 'h1' | 'h2' | 'h3' | 'p' | 'li'; text: string }
@@ -18,11 +9,9 @@ export type LegalBlock =
 
 export interface LegalDocument {
   title: string;
-  /** Cover lines + document-information table, verbatim from the document. */
+  /** Cover lines and document-information table. */
   cover: LegalBlock[];
   blocks: LegalBlock[];
-  pdfPath: string;
-  docxPath: string;
 }
 
 const cover: LegalBlock[] = [
@@ -36,11 +25,11 @@ const cover: LegalBlock[] = [
   },
   {
     "kind": "p",
-    "text": "VibeGuard Source-Code Security Scanner"
+    "text": "SHIELD-X Application Security Platform"
   },
   {
     "kind": "p",
-    "text": "Prepared by: SHIELD-X Development Team (ST Solutions)\nVersion: 1.0  |  December 2026\nApplies to: SHIELD-X platform and VibeGuard source-code security scanner\n(prototype and future releases, subject to the scope described herein)"
+    "text": "Prepared by: SHIELD-X Development Team (ST Solutions)\nVersion: 1.0  |  December 2026\nApplies to: Current SHIELD-X prototype functionality described in these pages"
   },
   {
     "kind": "h1",
@@ -55,7 +44,7 @@ const cover: LegalBlock[] = [
       ],
       [
         "Platform",
-        "SHIELD-X / VibeGuard"
+        "SHIELD-X"
       ],
       [
         "Prepared by",
@@ -68,9 +57,6 @@ const cover: LegalBlock[] = [
     ]
   }
 ];
-const pdfPath = '/legal/shield-x-privacy-and-terms.pdf';
-const docxPath = '/legal/shield-x-privacy-and-terms.docx';
-
 export const privacyDocument: LegalDocument = {
   title: 'Privacy Policy',
   cover,
@@ -81,7 +67,7 @@ export const privacyDocument: LegalDocument = {
   },
   {
     "kind": "p",
-    "text": "This Privacy Policy explains how SHIELD-X collects, uses, stores, and discloses information when you access or use the SHIELD-X platform and VibeGuard source-code security scanner (collectively, the “Services”). You may access the Services through our website, web application, APIs, or supported third-party integrations."
+    "text": "This Privacy Policy describes information processed by the current SHIELD-X web application and its authenticated scan API. The prototype supports account registration and sign-in, public GitHub repository scans, stored scan findings, and scan reports."
   },
   {
     "kind": "p",
@@ -89,7 +75,7 @@ export const privacyDocument: LegalDocument = {
   },
   {
     "kind": "p",
-    "text": "By using the Services, you acknowledge that you have read this Policy. Where applicable law requires consent for a particular processing activity, we will obtain that consent or identify another lawful basis before carrying out the activity."
+    "text": "Use of the Services is subject to applicable privacy law. The service operator must determine and document the lawful basis and any required consent before production deployment."
   },
   {
     "kind": "h2",
@@ -105,11 +91,11 @@ export const privacyDocument: LegalDocument = {
   },
   {
     "kind": "p",
-    "text": "Account registration. When you create an account, we may collect your full name, email address, password or authentication credentials, and account creation timestamp. Where local password authentication is used, passwords are stored as secure cryptographic hashes, not plaintext. If authentication is provided by a third party, that provider may process your authentication information under its own privacy terms."
+    "text": "Account registration. Registration collects your full name, email address, and password for submission to the configured Supabase authentication service. The frontend does not persist the password. Authentication data is handled by Supabase under its applicable terms and privacy policy."
   },
   {
     "kind": "p",
-    "text": "Repository submission. To request a scan, you provide a project name, Git repository URL, and optionally a branch or other supported scan settings. You must confirm that you own the repository or have permission to submit it for scanning. We store the confirmation with the relevant scan record. If private repository access is enabled through a supported authorization mechanism, related authorization data is stored separately and protected using appropriate safeguards. Do not place access tokens, passwords, or other credentials in the repository URL field."
+    "text": "Repository submission. The current scan endpoint accepts a public github.com HTTPS repository URL only. The repository name is derived from the URL, and the backend retrieves the default branch; branch selection and private repository access are not supported. The frontend asks you to confirm authorization before submitting, but that confirmation is not included in the API request or stored with the scan. The repository URL and scan results are persisted. Do not place credentials in the URL."
   },
   {
     "kind": "p",
@@ -129,11 +115,11 @@ export const privacyDocument: LegalDocument = {
   },
   {
     "kind": "p",
-    "text": "We use logs to operate the Services, troubleshoot errors, detect abuse, investigate security incidents, and enforce rate limits. Logs may include IP addresses, timestamps, request metadata, system configuration details, and relevant interactions. We do not disclose IP addresses to third parties for their independent marketing purposes."
+    "text": "The application and its hosting or infrastructure providers may process request and error logs to operate and troubleshoot the service. Log contents and retention depend on the deployed infrastructure; this frontend does not configure or provide a log-retention schedule."
   },
   {
     "kind": "p",
-    "text": "We aim to redact secrets and sensitive repository content from application and error logs. Logs should not contain plaintext passwords, access tokens, private keys, or full secret values. Redaction reduces risk but cannot guarantee that every sensitive value will always be identified."
+    "text": "Do not submit passwords, access tokens, or private keys in repository URLs or ordinary form fields. The AI-report service applies pattern-based redaction to selected finding text before sending it to the configured AI provider; this does not establish that all secret-like content is identified or redacted in every system log or stored report."
   },
   {
     "kind": "h3",
@@ -145,15 +131,15 @@ export const privacyDocument: LegalDocument = {
   },
   {
     "kind": "li",
-    "text": "Repository files, directory structure, dependency manifests, and related metadata retrieved into a temporary, isolated processing environment with configured resource limits, file-size restrictions, and timeouts."
+    "text": "Repository content and dependency metadata downloaded temporarily for scanner processing. The backend attempts to remove the downloaded temporary directory after the scan."
   },
   {
     "kind": "li",
-    "text": "Scanner output and deterministic rule results, including rule identifier, finding title, severity, confidence, affected file path and line number, evidence, and finding status."
+    "text": "Scanner findings and outcomes. Finding records include fields such as scanner, rule identifier, title, description, severity, status, recommendation, and optional file and line location. Confidence and category fields are not stored in finding records. The report JSON stores scanner output and may contain data such as source excerpts returned by a scanner."
   },
   {
     "kind": "li",
-    "text": "AI-assisted explanations, potential impact descriptions, remediation suggestions, and verification guidance generated from relevant finding information."
+    "text": "AI-assisted explanation, potential impact, and remediation text when report generation succeeds. The API does not produce fix-verification results."
   },
   {
     "kind": "li",
@@ -161,15 +147,15 @@ export const privacyDocument: LegalDocument = {
   },
   {
     "kind": "p",
-    "text": "Repository content is treated as untrusted input. The intended scanning workflow does not execute repository application code, repository scripts, package installation hooks, or build commands. The team must ensure that implementation and deployment controls uphold this commitment."
+    "text": "The current scanner workflow downloads repository content and invokes the configured scanners; the npm audit command uses --ignore-scripts and does not install dependencies. Scanner coverage and outcomes depend on the repository and each scanner's returned status."
   },
   {
     "kind": "p",
-    "text": "Secrets detected during scanning, such as API keys, passwords, and credentials, should be redacted from logs, stored evidence, and AI requests. Where feasible, only a masked value, secret type, file location, or other redacted signal is retained. Some scanners may need to inspect secret-like values locally to detect them."
+    "text": "The AI-report service applies pattern-based redaction to selected finding fields before sending them to its provider. Scanner results are also included in report JSON, so do not submit repositories containing secrets unless you are authorized to do so and have assessed the associated data-handling risk."
   },
   {
     "kind": "h3",
-    "text": "1.5 Information We Deliberately Avoid Collecting"
+    "text": "1.5 Current Product Limitations"
   },
   {
     "kind": "li",
@@ -177,15 +163,15 @@ export const privacyDocument: LegalDocument = {
   },
   {
     "kind": "li",
-    "text": "The intended scanning process does not execute submitted repository code."
+    "text": "Private repository access, branch selection, rescanning, and finding-status changes are not available in the current application."
   },
   {
     "kind": "li",
-    "text": "We do not use submitted repository code to train AI models."
+    "text": "The AI provider's processing and retention practices are governed by its own terms and configuration; review those before submitting repository data."
   },
   {
     "kind": "li",
-    "text": "We aim to minimize the collection and retention of repository content and secret values."
+    "text": "The application stores scan records, finding records, and report JSON in its configured database. The current API does not offer self-service deletion or export."
   },
   {
     "kind": "h2",
@@ -205,11 +191,11 @@ export const privacyDocument: LegalDocument = {
   },
   {
     "kind": "li",
-    "text": "To generate AI-assisted explanations and remediation guidance from relevant finding data, with detected secrets redacted before transmission where technically feasible."
+    "text": "To generate AI-assisted explanations, impact, and remediation from selected finding data; pattern-based redaction is applied to selected text fields before the AI request."
   },
   {
     "kind": "li",
-    "text": "To maintain scan history, display prior results, and support follow-up scans or fix verification."
+    "text": "To maintain scan history and display stored scan findings and reports."
   },
   {
     "kind": "li",
@@ -217,11 +203,11 @@ export const privacyDocument: LegalDocument = {
   },
   {
     "kind": "li",
-    "text": "To monitor service health, troubleshoot errors, prevent abuse, investigate incidents, and protect the Services and users."
+    "text": "To operate the service and troubleshoot scan or account errors."
   },
   {
     "kind": "li",
-    "text": "To communicate service announcements, policy updates, and product information, subject to applicable marketing and consent requirements."
+    "text": "To display service and policy information in the application."
   },
   {
     "kind": "li",
@@ -229,7 +215,7 @@ export const privacyDocument: LegalDocument = {
   },
   {
     "kind": "p",
-    "text": "We do not sell personal information. We do not use repository source code to train AI models."
+    "text": "The current frontend does not include advertising, repository rescan, account deletion, or data-export controls. Processing by the authentication, database, hosting, and AI providers is subject to their own terms and configuration."
   },
   {
     "kind": "h2",
@@ -237,19 +223,19 @@ export const privacyDocument: LegalDocument = {
   },
   {
     "kind": "p",
-    "text": "Security detection is performed primarily by supported scanning tools and deterministic security rules. AI is used as an assistive feature to explain scanner findings, describe potential impact, and suggest remediation and verification steps."
+    "text": "Security findings are produced by configured scanners. When report generation succeeds, AI may return an explanation, potential impact, and remediation for scanner findings. AI does not return verification results."
   },
   {
     "kind": "p",
-    "text": "Relevant finding information may be sent to our AI service provider to generate explanations. The intended design does not send the full repository to the AI provider for this purpose. Detected secrets are redacted before transmission where technically feasible. The AI provider processes the information to return the requested output and may act as our service provider under contractual terms."
+    "text": "The backend sends selected finding fields, including titles, descriptions, severity, scanner, rule, location, and scanner recommendations, to the configured Groq AI service to generate report text. Pattern-based redaction is applied to selected text fields. The full repository is not included in that AI request. Groq's handling of request data is governed by its applicable policies and configuration."
   },
   {
     "kind": "p",
-    "text": "AI output is advisory and may be incomplete, inaccurate, or unsuitable for your environment. Users must review suggestions before applying them. A vulnerability should be treated as resolved only after appropriate validation, such as a follow-up scan and, where necessary, manual review."
+    "text": "AI output is advisory and may be incomplete, inaccurate, or unsuitable for your environment. Review suggestions before applying them. The application does not verify fixes; independently validate any remediation."
   },
   {
     "kind": "p",
-    "text": "[Before launch, identify the AI provider, its processing locations, retention settings, and contractual data-use commitments. Confirm whether prompts and outputs are retained by the provider and for how long.]"
+    "text": "Before production use, review the AI provider's current data-processing terms and retention settings."
   },
   {
     "kind": "h2",
@@ -281,7 +267,7 @@ export const privacyDocument: LegalDocument = {
   },
   {
     "kind": "p",
-    "text": "Service providers may process information only as necessary to provide services to us and subject to appropriate contractual and security obligations. A current list of subprocessors may be requested at [privacy contact email]."
+    "text": "The authentication, database, hosting, and AI providers may process information under their own terms and configuration. Contact details for provider inquiries must be completed before production."
   },
   {
     "kind": "p",
@@ -317,7 +303,7 @@ export const privacyDocument: LegalDocument = {
   },
   {
     "kind": "p",
-    "text": "We do not disclose personal information to third parties for their own independent marketing purposes."
+    "text": "Information may be processed by the service providers used to run authentication, database, hosting, scanning, and AI-report features. Their own terms and configuration govern their processing."
   },
   {
     "kind": "h2",
@@ -325,40 +311,36 @@ export const privacyDocument: LegalDocument = {
   },
   {
     "kind": "p",
-    "text": "We retain information only for as long as reasonably necessary for the purposes described in this Policy, unless a longer period is required or permitted by law. The following periods are proposed targets and must be confirmed against actual system configuration before launch."
+    "text": "The current application has no configured retention schedule exposed to users and no self-service account or scan deletion feature. Scan records, findings, and report JSON are saved in the configured database. The hosting and database configuration determines how long records and logs remain available; no specific period is promised here."
   },
   {
     "kind": "table",
     "rows": [
       [
         "Data category",
-        "Proposed retention period"
+        "Current application behavior"
       ],
       [
         "Temporary cloned repository copies",
-        "Delete promptly after scan completion; proposed maximum: [24 hours]."
+        "The backend attempts to remove the temporary downloaded repository directory after scanning."
       ],
       [
         "Scan records, findings, and reports",
-        "While the account is active and for [12 months] after last activity, unless deleted earlier or otherwise required."
+        "Saved in the configured database; no retention period or self-service deletion is provided by the current API."
       ],
       [
         "Account data",
-        "While the account is active; target deletion within [30 days] after a verified deletion request, subject to legal obligations."
+        "Authentication records are managed by the configured Supabase service; no in-app account deletion is available."
       ],
       [
         "Security and audit logs",
-        "[90 days], unless a longer period is needed for an incident, investigation, or legal obligation."
-      ],
-      [
-        "Aggregated, de-identified statistics",
-        "May be retained for service analysis if they cannot reasonably identify an individual."
+        "Retention depends on the deployed infrastructure and is not specified by the frontend."
       ]
     ]
   },
   {
     "kind": "p",
-    "text": "Deletion may be subject to legal retention requirements, security needs, and the time required for backup systems to cycle out data. We will document and follow an operational deletion schedule."
+    "text": "For data-access, correction, or deletion requests, use the contact details below. The application has no self-service export or deletion controls; request handling and any applicable legal timelines must be confirmed by the service operator."
   },
   {
     "kind": "h2",
@@ -366,47 +348,47 @@ export const privacyDocument: LegalDocument = {
   },
   {
     "kind": "p",
-    "text": "We use technical and organizational measures designed to protect information. Depending on the deployed feature and environment, these may include:"
+    "text": "The current implementation uses Supabase authentication, requires authentication for scan routes, scopes scan history and detail requests to the authenticated user, uses parameterized database queries, and attempts to remove temporary repository downloads after scanning. These implementation details do not constitute an independent security audit or certification."
   },
   {
     "kind": "li",
-    "text": "Secure authentication and authorization, including ownership checks on protected API endpoints;"
+    "text": "Supabase authentication and authenticated scan endpoints;"
   },
   {
     "kind": "li",
-    "text": "Password hashing where local password authentication is used;"
+    "text": "Scan ownership checks for history and detail requests;"
   },
   {
     "kind": "li",
-    "text": "Parameterized database queries and backend validation of API inputs;"
+    "text": "Parameterized database queries;"
   },
   {
     "kind": "li",
-    "text": "Repository URL validation and server-side request forgery (SSRF) protections designed to block localhost, internal networks, and cloud metadata endpoints;"
+    "text": "Backend validation that scan URLs use the supported public GitHub repository format;"
   },
   {
     "kind": "li",
-    "text": "Isolated repository retrieval and scanning environments with resource limits, file-size limits, and timeouts;"
+    "text": "Pattern-based redaction of selected finding text fields sent to the AI-report service;"
   },
   {
     "kind": "li",
-    "text": "Rate limiting and abuse monitoring on sensitive endpoints;"
+    "text": "Temporary repository-directory cleanup attempted after a scan;"
   },
   {
     "kind": "li",
-    "text": "Redaction of detected secrets from logs, stored evidence, and AI requests where technically feasible;"
+    "text": "Frontend session tokens are sent to the backend as bearer tokens;"
   },
   {
     "kind": "li",
-    "text": "Protection of API keys and other secrets through environment or secrets-management facilities; and"
+    "text": "AI provider credentials are configured on the backend, not exposed in frontend code; and"
   },
   {
     "kind": "li",
-    "text": "Error handling designed to avoid exposing stack traces or sensitive information to users."
+    "text": "Additional security controls depend on deployment and have not been independently assessed."
   },
   {
     "kind": "p",
-    "text": "No method of transmission or storage is completely secure. We cannot guarantee absolute security. If a personal-data breach occurs, we will investigate and provide notifications to affected individuals and authorities where required by applicable law."
+    "text": "No method of transmission or storage can be represented as completely secure. This prototype makes no security certification or absolute-security promise. Incident response and notifications are handled by the service operator as required by applicable law."
   },
   {
     "kind": "h2",
@@ -446,7 +428,7 @@ export const privacyDocument: LegalDocument = {
   },
   {
     "kind": "p",
-    "text": "To exercise a right or raise a privacy complaint, contact us at [privacy contact email]. We may need to verify your identity before responding. We will respond within the period required by applicable law. You may also have the right to complain to your local data-protection authority."
+    "text": "To exercise a right or raise a privacy complaint, contact us at [privacy contact email]. The service operator may need to verify your identity. Request handling is subject to applicable law. You may also have the right to complain to your local data-protection authority."
   },
   {
     "kind": "h2",
@@ -454,11 +436,11 @@ export const privacyDocument: LegalDocument = {
   },
   {
     "kind": "p",
-    "text": "Our service providers may process information in countries other than the country in which you are located. Where required by applicable law, we will use an appropriate transfer mechanism or safeguard, such as Standard Contractual Clauses or an equivalent lawful mechanism."
+    "text": "Service providers may process information in countries other than the country in which you are located. Processing locations and transfer safeguards depend on provider configuration and are not specified by this frontend; review the providers' current terms."
   },
   {
     "kind": "p",
-    "text": "[Specify hosting, database, backup, Git-provider, and AI-provider processing locations and the transfer safeguards used before launch.]"
+    "text": "Specific hosting, database, backup, Git-provider, and AI-provider processing locations and transfer safeguards have not been documented here; confirm them with the service operator and providers before production."
   },
   {
     "kind": "h2",
@@ -466,11 +448,11 @@ export const privacyDocument: LegalDocument = {
   },
   {
     "kind": "p",
-    "text": "The Services may use strictly necessary cookies, session tokens, or local storage to authenticate users, maintain sessions, protect the application, and remember essential preferences. If analytics, advertising, or other non-essential tracking technologies are introduced, we will update this Policy and obtain consent where required by law."
+    "text": "The frontend stores the authentication session token in browser localStorage or sessionStorage according to the Remember me choice. This implementation does not describe the cookies or storage practices of hosting, authentication, or other providers; consult their applicable notices."
   },
   {
     "kind": "p",
-    "text": "[Confirm the exact cookies, local-storage keys, analytics tools, and consent controls used by the production application.]"
+    "text": "No analytics or advertising behavior is described by this frontend policy. Review the deployed application and its providers before production use."
   },
   {
     "kind": "h2",
@@ -478,7 +460,7 @@ export const privacyDocument: LegalDocument = {
   },
   {
     "kind": "p",
-    "text": "The Services are not intended for children under the age of [16 / applicable local minimum age]. We do not knowingly collect personal information from children in violation of applicable law. If you believe a child has provided personal information to us, contact [privacy contact email] so we can review and take appropriate action."
+    "text": "The current application does not enforce an age check. The service operator must determine the applicable minimum age and related obligations before production use. For privacy questions, contact [privacy contact email]."
   },
   {
     "kind": "h2",
@@ -501,8 +483,6 @@ export const privacyDocument: LegalDocument = {
     "text": "SHIELD-X Development Team (ST Solutions)\nEmail: [privacy contact email]\nPostal address: [business address]\nPrivacy contact / representative: [name or role, if applicable]"
   }
 ],
-  pdfPath,
-  docxPath,
 };
 
 export const termsDocument: LegalDocument = {
@@ -515,7 +495,7 @@ export const termsDocument: LegalDocument = {
   },
   {
     "kind": "p",
-    "text": "Thank you for your interest in SHIELD-X. These Terms of Service (“Terms”) govern your access to and use of the SHIELD-X platform and VibeGuard source-code security scanner (collectively, the “Services”), operated by the SHIELD-X Development Team (ST Solutions) (“SHIELD-X,” “we,” “us,” or “our”)."
+    "text": "These Terms of Service (“Terms”) govern use of the current SHIELD-X web application and scan API, operated by the SHIELD-X Development Team (ST Solutions) (“SHIELD-X,” “we,” “us,” or “our”)."
   },
   {
     "kind": "p",
@@ -527,7 +507,7 @@ export const termsDocument: LegalDocument = {
   },
   {
     "kind": "p",
-    "text": "SHIELD-X is an AI-assisted application security platform. The initial prototype focuses on VibeGuard, a source-code security scanner. The Services accept an authorized Git repository URL, validate it, retrieve the repository in an isolated environment, run selected security-scanning tools and deterministic rules, normalize results into structured findings, use a third-party AI service to explain findings and suggest remediation guidance, store scan records and findings, and generate a structured security report."
+    "text": "The current prototype accepts public github.com HTTPS repository URLs and scans the repository default branch synchronously using Semgrep, Gitleaks, and npm audit where its required root package-lock.json is present. Scan, finding, and report data are stored by the backend. A report may include AI-generated explanations, impact, and remediation. The application does not currently provide private-repository access, branch selection, live scan progress, re-scan, finding-status updates, or fix-verification results."
   },
   {
     "kind": "p",
@@ -555,7 +535,7 @@ export const termsDocument: LegalDocument = {
   },
   {
     "kind": "p",
-    "text": "Private repositories may be accessed only through a secure authorization mechanism that SHIELD-X makes available. Do not submit access tokens, passwords, private keys, or other credentials in a repository URL or ordinary text field."
+    "text": "The current scan API does not support private repositories. Do not submit access tokens, passwords, private keys, or other credentials in a repository URL or ordinary text field."
   },
   {
     "kind": "p",
@@ -571,7 +551,7 @@ export const termsDocument: LegalDocument = {
   },
   {
     "kind": "li",
-    "text": "Bypass or attempt to bypass authentication, authorization, isolation, resource limits, timeouts, or rate limits;"
+    "text": "Bypass or attempt to bypass authentication or authorization controls;"
   },
   {
     "kind": "li",
@@ -579,7 +559,7 @@ export const termsDocument: LegalDocument = {
   },
   {
     "kind": "li",
-    "text": "Submit malicious content designed to exploit the scanning environment, including scripts or package-install hooks intended to execute during processing;"
+    "text": "Submit content intended to disrupt or compromise the Services or third-party systems;"
   },
   {
     "kind": "li",
@@ -623,7 +603,7 @@ export const termsDocument: LegalDocument = {
   },
   {
     "kind": "p",
-    "text": "Security detection is performed primarily by supported scanning tools and deterministic security rules. AI is used to explain findings, describe potential impact, and suggest remediation and verification steps."
+    "text": "Configured scanners produce findings. When AI report generation succeeds, AI may explain findings, describe potential impact, and suggest remediation; it does not provide verification results."
   },
   {
     "kind": "p",
@@ -631,7 +611,7 @@ export const termsDocument: LegalDocument = {
   },
   {
     "kind": "p",
-    "text": "AI output must be considered alongside the underlying scanner result and evidence. A vulnerability should not be treated as resolved solely because an AI explanation says it is fixed. Appropriate follow-up scanning and, where necessary, manual validation should be performed."
+    "text": "AI output is advisory and may be incomplete or inaccurate. Review suggestions before use. The application does not verify that a remediation fixed a finding; absence from a later scan is not proof of a fix."
   },
   {
     "kind": "h2",
@@ -639,11 +619,11 @@ export const termsDocument: LegalDocument = {
   },
   {
     "kind": "p",
-    "text": "The prototype supports a limited set of languages, frameworks, and security checks. Initial intended support includes React, Next.js, Node.js, and Express-based projects, together with supported dependency manifests. Support for additional frameworks and checks may be added over time."
+    "text": "Scanner coverage depends on the contents of the submitted repository and the status returned by each scanner. npm audit is skipped when the repository root does not contain package-lock.json. The application reports scanner outcomes, including completed, skipped, or failed checks; a skipped or failed scanner has not completed that check."
   },
   {
     "kind": "p",
-    "text": "The Services may produce false positives (reporting a possible issue that is not a vulnerability) and false negatives (failing to identify an actual vulnerability). Findings may be categorized by severity and confidence and may distinguish verified findings, potential risks, and checks that could not be performed. A scan is not proof that a repository is free from vulnerabilities."
+    "text": "The Services may produce false positives and false negatives. Live finding records include severity and available scanner metadata, but do not store confidence or category fields. A scan is not proof that a repository is free from vulnerabilities."
   },
   {
     "kind": "p",
@@ -663,7 +643,7 @@ export const termsDocument: LegalDocument = {
   },
   {
     "kind": "p",
-    "text": "You grant SHIELD-X a limited, non-exclusive, worldwide, royalty-free license to access, retrieve, host temporarily, reproduce as technically necessary, process, analyze, and display Your Content solely to provide, secure, troubleshoot, and support the Services you request. This license ends when the relevant processing and retention are complete, except for copies retained in backups or as required by law."
+    "text": "You grant SHIELD-X permission to retrieve and process the submitted public repository content to perform the requested scan and generate its report. Scanner findings and report JSON are saved in the backend database. Temporary repository files are cleaned up by a backend cleanup attempt after scanning; no retention duration is promised for database or infrastructure data."
   },
   {
     "kind": "p",
@@ -671,7 +651,7 @@ export const termsDocument: LegalDocument = {
   },
   {
     "kind": "p",
-    "text": "We do not claim ownership of Your Content and do not use repository source code to train AI models. Any use of third-party tools or providers is subject to the safeguards described in the Privacy Policy."
+    "text": "You retain ownership of your repository content. Selected finding fields are sent to the configured AI provider as described in the Privacy Policy; that provider's data handling is governed by its own terms and configuration."
   },
   {
     "kind": "h2",
@@ -683,7 +663,7 @@ export const termsDocument: LegalDocument = {
   },
   {
     "kind": "p",
-    "text": "You may not remove or obscure proprietary notices displayed in or with the Services. “SHIELD-X,” “VibeGuard,” and related names or logos may be trademarks or service marks of their respective owners. No trademark license is granted except as necessary for ordinary use of the Services."
+    "text": "You may not remove or obscure proprietary notices displayed in or with the Services. “SHIELD-X” and related names or logos may be trademarks or service marks of their respective owners. No trademark license is granted except as necessary for ordinary use of the Services."
   },
   {
     "kind": "h2",
@@ -703,11 +683,11 @@ export const termsDocument: LegalDocument = {
   },
   {
     "kind": "p",
-    "text": "[Choose and complete the applicable model before launch.] The Services may be offered free of charge during the prototype or evaluation period. If paid plans, usage-based charges, or subscriptions are introduced, pricing, billing intervals, taxes, renewal terms, cancellation rules, and refund terms will be disclosed before you make a purchase. You authorize the applicable charges only by completing the relevant purchase or subscription process."
+    "text": "The current application does not expose a payment or subscription flow. Any future paid offering would require separate pricing and terms before purchase."
   },
   {
     "kind": "p",
-    "text": "Unless stated otherwise at the time of purchase, fees are non-refundable except where required by applicable law or expressly stated in a separate written agreement."
+    "text": "No fees are collected through the current application."
   },
   {
     "kind": "h2",
@@ -739,7 +719,7 @@ export const termsDocument: LegalDocument = {
   },
   {
     "kind": "p",
-    "text": "You may stop using the Services at any time and may request account deletion through [account deletion method or contact email]. We may suspend or terminate access if we reasonably believe you have violated these Terms, created a security risk, failed to pay applicable fees, or if suspension is necessary to comply with law or protect the Services, users, or third parties."
+    "text": "You may stop using the Services at any time. The current application does not expose an account-deletion flow; contact details for the service operator must be completed before production. Access may be restricted where required by law or to address a security or service issue."
   },
   {
     "kind": "p",
@@ -866,6 +846,4 @@ export const termsDocument: LegalDocument = {
     "text": "SHIELD-X Development Team (ST Solutions)\nEmail: [support contact email]\nBusiness address: [business address]\nWebsite: [official website URL]"
   }
 ],
-  pdfPath,
-  docxPath,
 };

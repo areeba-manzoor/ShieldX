@@ -181,3 +181,6 @@ Thumbs.db
 # Temporary files
 *.tmp
 *.temp
+
+# Local database migration history
+.shieldx-migrations.json

@@ -60,7 +60,7 @@ export function Dashboard({ userName }: { userName: string }) {
       byRepo.set(key, [...(byRepo.get(key) ?? []), s]);
     }
     return [...byRepo.values()].map((runs) => {
-      const sorted = [...runs].sort((a, b) => +new Date(b.started_at) - +new Date(a.started_at));
+      const sorted = [...runs].sort((a, b) => +new Date(b.started_at ?? 0) - +new Date(a.started_at ?? 0));
       const latest = sorted[0];
       const latestCompleted = sorted.find((r) => r.scan_status === 'Completed');
       return {
@@ -87,14 +87,14 @@ export function Dashboard({ userName }: { userName: string }) {
     <div className="min-w-0">
       <PageHeading
         title={`Welcome back, ${firstName}`}
-        subtitle="Security overview across your submitted repositories. Scanners detect; AI explains how to fix."
+        subtitle="Security overview across your submitted repositories. Review scanner findings and any AI guidance included in each report."
         action={<LinkButton to="/new-scan" className="min-h-11 w-full px-5 py-3 sm:w-auto"><Plus size={16} aria-hidden /> New Scan</LinkButton>}
       />
 
       {scans.length === 0 ? (
         <Card>
           <EmptyState icon={<ScanSearch size={26} aria-hidden />} title="No scans yet"
-            body="Submit an authorized Git repository URL and VibeGuard will scan it for vulnerabilities, exposed secrets, and vulnerable dependencies."
+            body="Submit an authorized public GitHub repository URL to run the available security scanners."
             action={<LinkButton to="/new-scan"><Plus size={15} aria-hidden /> Start your first scan</LinkButton>} />
         </Card>
       ) : (
@@ -140,7 +140,9 @@ export function Dashboard({ userName }: { userName: string }) {
                             <span className="min-w-0 flex-1">
                               <span className="block text-sm font-medium break-words">{x.title}</span>
                               <span className="block text-xs break-words text-[#94A3B8]">
-                                {scan?.project_name ?? 'Unknown project'} · <span className="font-mono break-all">{x.file_path}:{x.line_number}</span>
+                                {scan?.project_name ?? 'Unknown project'} · <span className="font-mono break-all">
+                                  {x.file_path || 'Location not recorded'}{x.line_number != null ? `:${x.line_number}` : ''}
+                                </span>
                               </span>
                             </span>
                             <span className="flex shrink-0 flex-wrap items-center gap-2">

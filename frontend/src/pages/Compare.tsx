@@ -86,9 +86,9 @@ export function Compare({ aId, bId }: { aId: string; bId: string }) {
             <div>
               <h2 className="sx-h2">These scans cannot be compared yet</h2>
               <p className="mt-2 text-sm leading-relaxed text-[#CBD5E1]">
-                Comparison requires two <strong>completed</strong> scans. A finding is never labelled
-                resolved simply because it is missing from a failed or incomplete scan — that would
-                hide real risk. Wait for both scans to complete, then compare again.
+                Comparison requires two <strong>completed</strong> scans. An absent finding is not
+                treated as fixed when either scan is incomplete. Wait for both scans to complete,
+                then compare the returned results.
               </p>
             </div>
           </div>
@@ -98,14 +98,14 @@ export function Compare({ aId, bId }: { aId: string; bId: string }) {
           {!sameRepo && (
             <p role="status" className="mb-6 flex items-start gap-2.5 rounded-xl border border-amber-500/40 bg-amber-500/8 px-4 py-3 text-sm text-amber-100">
               <AlertTriangle size={16} className="mt-0.5 shrink-0" aria-hidden />
-              These scans are for different repositories, so new/resolved results may not be meaningful.
+              These scans are for different repositories, so added/not-detected-later results may not be meaningful.
               Compare scans of the same repository for reliable tracking.
             </p>
           )}
           <div className="mb-6 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4 [&>*]:min-w-0">
             {[
               { label: 'New findings', value: diff.newOnes.length, icon: PlusCircle, cls: 'text-red-300 bg-red-500/10' },
-              { label: 'Resolved findings', value: diff.resolved.length, icon: CheckCircle2, cls: 'text-emerald-300 bg-emerald-500/10' },
+              { label: 'Not detected later', value: diff.resolved.length, icon: CheckCircle2, cls: 'text-emerald-300 bg-emerald-500/10' },
               { label: 'Persistent findings', value: diff.persistent.length, icon: Repeat, cls: 'text-amber-300 bg-amber-500/10' },
               { label: 'Severity changes', value: diff.severityChanged.length, icon: MinusCircle, cls: 'text-cyan-300 bg-cyan-500/10' },
             ].map((c, i) => (
@@ -128,9 +128,9 @@ export function Compare({ aId, bId }: { aId: string; bId: string }) {
               <FindingRows rows={diff.newOnes} empty="No new findings appeared." />
             </Card>
             <Card className="min-w-0 overflow-hidden">
-              <CardHeader title={`Resolved since earlier scan (${diff.resolved.length})`}
-                subtitle="Present earlier, absent from the later completed scan" />
-              <FindingRows rows={diff.resolved} empty="No findings were resolved between these scans." />
+              <CardHeader title={`Not detected in later scan (${diff.resolved.length})`}
+                subtitle="Present earlier, absent from the later completed scan; this does not verify a fix" />
+              <FindingRows rows={diff.resolved} empty="No earlier findings were absent from the later scan." />
             </Card>
             <Card className="min-w-0 overflow-hidden">
               <CardHeader title={`Persistent (${diff.persistent.length})`}
@@ -140,7 +140,7 @@ export function Compare({ aId, bId }: { aId: string; bId: string }) {
           </div>
           <p className="mt-6 text-xs leading-relaxed text-[#5B6B85]">
             Comparison uses existing scan and findings records only — no additional database tables.
-            Matching by rule + file + line is a practical identity; moved code may appear as resolved + new.
+            Matching by rule + file + line is a practical identity; moved code may appear as absent + new.
           </p>
         </>
       )}

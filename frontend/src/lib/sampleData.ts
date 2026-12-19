@@ -34,9 +34,10 @@ export const sampleScans: ProjectScan[] = [
     repository_url: 'https://github.com/example/storefront',
     branch: 'develop',
     framework: 'React',
-    scan_status: 'Scanning',
+    scan_status: 'Completed',
     total_findings: 0,
     started_at: '2026-12-18T09:40:00.000Z',
+    completed_at: '2026-12-18T09:42:00.000Z',
   },
   {
     scan_project_id: 'scan-2',
@@ -237,7 +238,7 @@ export function sampleReportFor(scan: ProjectScan, findings: Finding[]): Report 
     report_id: `report-${scan.scan_project_id}`,
     scan_project_id: scan.scan_project_id,
     report_format: 'HTML',
-    generated_at: scan.completed_at ?? scan.started_at,
+    generated_at: scan.completed_at ?? scan.started_at ?? '',
     summary:
       `The scanners reported ${own.length} finding(s) for ${scan.project_name}. ` +
       'Review each finding, apply the remediation guidance, then re-scan to verify fixes.',

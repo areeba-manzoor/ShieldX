@@ -4,7 +4,7 @@ import { FINDING_CATEGORIES, FINDING_STATUSES, SEVERITIES, type Finding } from '
 import {
   filterFindings, paginate, sortFindings, type FindingSortKey,
 } from '../lib/logic';
-import { getAllFindings, getProjects } from '../lib/api';
+import { DATA_MODE, getAllFindings, getProjects } from '../lib/api';
 import { formatDateShort, navigate } from '../lib/router';
 import { useAsync } from '../components/shared';
 import {
@@ -38,7 +38,7 @@ export function Findings({ scanId }: { scanId: string | null }) {
   const filtered = useMemo(() => {
     const projectNameByScanId = new Map(scans.map((x) => [x.scan_project_id, x.project_name]));
     const rows = filterFindings(findingsQ.data ?? [], {
-      search, severity, confidence, status, category, project, scanId: scanFilter,
+      search, severity, status, project, scanId: scanFilter,
     }, projectNameByScanId);
     return sortFindings(rows, sortKey, sortDir);
   }, [findingsQ.data, scans, search, severity, confidence, status, category, project, scanFilter, sortKey, sortDir]);
@@ -77,7 +77,7 @@ export function Findings({ scanId }: { scanId: string | null }) {
     <div className="min-w-0">
       <PageHeading title="Findings"
         subtitle={contextScan
-          ? `Findings for ${contextScan.project_name} · ${filtered.length} shown. Scanner evidence with AI advisory explanations.`
+          ? `Findings for ${contextScan.project_name} · ${filtered.length} shown. Scanner findings and any available AI guidance.`
           : `All scanner findings across your projects · ${filtered.length} shown.`} />
 
       <Card className="mb-6 min-w-0 p-4 sm:p-5">
@@ -89,14 +89,15 @@ export function Findings({ scanId }: { scanId: string | null }) {
           <Select aria-label="Filter by severity" className="min-h-11 w-full min-w-0" value={severity} onChange={(e) => { setSeverity(e.target.value); resetPage(); }}>
             <option value="All">All severities</option>{SEVERITIES.map((s) => <option key={s}>{s}</option>)}
           </Select>
-          <Select aria-label="Filter by confidence" className="min-h-11 w-full min-w-0" value={confidence} onChange={(e) => { setConfidence(e.target.value); resetPage(); }}>
-            <option value="All">All confidence</option><option>High</option><option>Medium</option><option>Low</option>
+          <Select aria-label="Filter by confidence" className="min-h-11 w-full min-w-0" value={DATA_MODE === 'sample' ? confidence : 'All'} disabled={DATA_MODE === 'api'} onChange={(e) => { setConfidence(e.target.value); resetPage(); }}>
+            <option value="All">{DATA_MODE === 'api' ? 'Confidence unavailable' : 'All confidence'}</option><option>High</option><option>Medium</option><option>Low</option>
           </Select>
           <Select aria-label="Filter by status" className="min-h-11 w-full min-w-0" value={status} onChange={(e) => { setStatus(e.target.value); resetPage(); }}>
-            <option value="All">All statuses</option>{FINDING_STATUSES.map((s) => <option key={s}>{s}</option>)}
+            <option value="All">All statuses</option>
+            {(DATA_MODE === 'api' ? ['Open', 'Fixed', 'Accepted'] : FINDING_STATUSES).map((s) => <option key={s}>{s}</option>)}
           </Select>
-          <Select aria-label="Filter by category" className="min-h-11 w-full min-w-0" value={category} onChange={(e) => { setCategory(e.target.value); resetPage(); }}>
-            <option value="All">All categories</option>{FINDING_CATEGORIES.map((c) => <option key={c}>{c}</option>)}
+          <Select aria-label="Filter by category" className="min-h-11 w-full min-w-0" value={DATA_MODE === 'sample' ? category : 'All'} disabled={DATA_MODE === 'api'} onChange={(e) => { setCategory(e.target.value); resetPage(); }}>
+            <option value="All">{DATA_MODE === 'api' ? 'Category unavailable' : 'All categories'}</option>{FINDING_CATEGORIES.map((c) => <option key={c}>{c}</option>)}
           </Select>
           <Select aria-label="Filter by project" className="min-h-11 w-full min-w-0" value={project} onChange={(e) => { setProject(e.target.value); resetPage(); }}>
             <option value="All">All projects</option>{projects.map((p) => <option key={p}>{p}</option>)}
@@ -151,16 +152,18 @@ export function Findings({ scanId }: { scanId: string | null }) {
                     className="mt-1 block text-[15px] font-semibold break-words text-[#F1F5F9] transition hover:text-[#22D3EE]">
                     {x.title}
                   </a>
-                  <p className="mt-1.5 font-mono text-xs break-all text-[#94A3B8]">{x.file_path}:{x.line_number}</p>
+                  <p className="mt-1.5 font-mono text-xs break-all text-[#94A3B8]">
+                    {x.file_path || 'Location not recorded'}{x.line_number != null ? `:${x.line_number}` : ''}
+                  </p>
                   <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-xs [&>*]:min-w-0">
                     <div><dt className="text-[#5B6B85]">Project</dt>
                       <dd className="mt-0.5 font-medium break-words text-[#CBD5E1]">{scanById.get(x.scan_project_id)?.project_name ?? '—'}</dd></div>
                     <div><dt className="text-[#5B6B85]">Category</dt>
-                      <dd className="mt-0.5 font-medium break-words text-[#CBD5E1]">{x.category}</dd></div>
+                      <dd className="mt-0.5 font-medium break-words text-[#CBD5E1]">{x.category ?? 'Not provided'}</dd></div>
                     <div><dt className="text-[#5B6B85]">Rule</dt>
-                      <dd className="mt-0.5 font-mono break-all text-[#CBD5E1]">{x.rule_id}</dd></div>
+                      <dd className="mt-0.5 font-mono break-all text-[#CBD5E1]">{x.rule_id || 'Not provided'}</dd></div>
                     <div><dt className="text-[#5B6B85]">Confidence · Detected</dt>
-                      <dd className="mt-0.5 font-medium break-words text-[#CBD5E1]">{x.confidence} · {formatDateShort(x.detected_at)}</dd></div>
+                      <dd className="mt-0.5 font-medium break-words text-[#CBD5E1]">{x.confidence ?? 'Not provided'} · {formatDateShort(x.detected_at)}</dd></div>
                   </dl>
                   <a href={`#/finding/${x.finding_id}`}
                     className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-[#22D3EE] transition hover:underline">
@@ -201,13 +204,15 @@ export function Findings({ scanId }: { scanId: string | null }) {
                     <Td className="max-w-72">
                       <a href={`#/finding/${x.finding_id}`} onClick={(e) => e.stopPropagation()} className="block font-medium break-words text-[#F1F5F9] transition hover:text-[#22D3EE] hover:underline">{x.title}</a>
                       <span className="mt-0.5 flex items-center gap-2 text-xs text-[#94A3B8]">
-                        {x.category}
+                        {x.category ?? 'Category not provided'}
                       </span>
                     </Td>
-                    <Td className="max-w-40 font-mono text-xs break-all text-[#94A3B8]">{x.rule_id}</Td>
-                    <Td>{x.confidence}</Td>
+                    <Td className="max-w-40 font-mono text-xs break-all text-[#94A3B8]">{x.rule_id || '—'}</Td>
+                    <Td>{x.confidence ?? (DATA_MODE === 'api' ? 'Unavailable' : '—')}</Td>
                     <Td className="max-w-44"><span className="block truncate">{scanById.get(x.scan_project_id)?.project_name ?? '—'}</span></Td>
-                    <Td className="max-w-64 font-mono text-xs break-all text-[#94A3B8]">{x.file_path}:{x.line_number}</Td>
+                    <Td className="max-w-64 font-mono text-xs break-all text-[#94A3B8]">
+                      {x.file_path || '—'}{x.line_number != null ? `:${x.line_number}` : ''}
+                    </Td>
                     <Td><StatusPill status={x.status} /></Td>
                     <Td className="whitespace-nowrap text-[#94A3B8]">{formatDateShort(x.detected_at)}</Td>
                   </tr>

@@ -200,9 +200,8 @@ export function PublicFooter({ current, session }: { current?: string; session?:
             <BrandLogo size={48} />
           </a>
           <p className="mt-4 max-w-sm text-sm leading-relaxed break-words text-[#94A3B8]">
-            SHIELD-X is an AI-assisted application security platform. Its scanner, VibeGuard,
-            analyzes authorized Git repositories with evidence-based security scanning, and AI
-            explains findings with practical remediation guidance.
+            ShieldX scans supported public GitHub repositories and presents scanner results
+            with any returned AI guidance.
           </p>
           <p className="mt-4 text-sm font-medium text-[#22D3EE]">Scan · Understand · Secure</p>
         </div>
@@ -233,7 +232,7 @@ export function PublicFooter({ current, session }: { current?: string; session?:
                 </a>
               </li>
             ))}
-            <li><a href="#/about" className={linkCls}>About VibeGuard</a></li>
+            <li><a href="#/about" className={linkCls}>About ShieldX</a></li>
             <li>
               <a href={session ? '#/dashboard' : '#/login?tab=register'} className={linkCls}>
                 {session ? 'Open Dashboard' : 'Get Started'}

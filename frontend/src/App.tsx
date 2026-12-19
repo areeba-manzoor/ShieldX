@@ -10,6 +10,7 @@ import { Compass } from 'lucide-react';
 /* Route-level code splitting (Phase 6 performance). */
 const Landing = lazy(() => import('./pages/Landing').then((m) => ({ default: m.Landing })));
 const Auth = lazy(() => import('./pages/Auth').then((m) => ({ default: m.Auth })));
+const AuthCallback = lazy(() => import('./pages/AuthCallback').then((m) => ({ default: m.AuthCallback })));
 const Dashboard = lazy(() => import('./pages/Dashboard').then((m) => ({ default: m.Dashboard })));
 const History = lazy(() => import('./pages/History').then((m) => ({ default: m.History })));
 const Compare = lazy(() => import('./pages/Compare').then((m) => ({ default: m.Compare })));
@@ -99,6 +100,9 @@ function Shell() {
   if (head === 'team' && !param) return publicPage('/team', <Team />);
   if (head === 'terms' && !param) return publicPage('/terms', <Terms />);
   if (head === 'privacy' && !param) return publicPage('/privacy', <Privacy />);
+  if (head === 'auth' && param === 'callback' && !tail) {
+    return publicPage('/auth/callback', <AuthCallback />);
+  }
   if (head === 'login') {
     return (
       <Suspense fallback={<div className="min-h-screen bg-[#080D18] p-8"><PageSkeleton /></div>}>
@@ -123,7 +127,7 @@ function Shell() {
   let page: React.ReactNode;
   switch (head) {
     case 'dashboard':
-      page = <Dashboard userName={session.user.full_name} />; break;
+      page = <Dashboard userName={session.user.full_name ?? 'there'} />; break;
     case 'scans':
       page = <History />; break;
     case 'compare':

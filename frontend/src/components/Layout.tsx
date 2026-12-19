@@ -5,7 +5,7 @@ import {
   Search, Settings as SettingsIcon, X,
 } from 'lucide-react';
 import type { AuthSession, Finding, ProjectScan } from '../types';
-import { getAllFindings, getProjects } from '../lib/api';
+import { DATA_MODE, getAllFindings, getProjects } from '../lib/api';
 import { navigate } from '../lib/router';
 import { Breadcrumbs, Dropdown, MenuItem, SeverityBadge, StatusPill } from './ui';
 import { BrandLogo } from './BrandLogo';
@@ -186,7 +186,8 @@ export function Layout({ session, currentPath, onLogout, children }: {
       document.body.style.overflow = prevOverflow;
     };
   }, [drawer]);
-  const initials = session.user.full_name.split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase()).join('') || 'SX';
+  const fullName = session.user.full_name ?? 'SHIELD-X User';
+  const initials = fullName.split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase()).join('') || 'SX';
 
   const navList = (onNavigate?: () => void) => (
     <nav aria-label="Primary" className="flex flex-col gap-1 px-3">
@@ -235,10 +236,10 @@ export function Layout({ session, currentPath, onLogout, children }: {
       <div className="mt-auto px-5 py-5">
         <div className="rounded-xl border border-[#1E2C44] bg-[#0D1423] p-3.5">
           <p className="flex items-center gap-2 text-[13px] font-semibold text-[#E2E8F0]">
-            <ScanSearch size={15} className="text-[#22D3EE]" aria-hidden /> VibeGuard
+            <ScanSearch size={15} className="text-[#22D3EE]" aria-hidden /> ShieldX
           </p>
           <p className="mt-1 text-xs leading-relaxed text-[#94A3B8]">
-            Scanners detect. AI explains. Results are evidence-backed, never guaranteed-complete.
+            Scanner findings and any returned AI guidance. Results are not a guarantee of security.
           </p>
         </div>
       </div>
@@ -283,13 +284,13 @@ export function Layout({ session, currentPath, onLogout, children }: {
               <Dropdown label="Account menu" trigger={
                 <span className="flex h-11 items-center gap-2.5 rounded-[10px] border border-[#2B3D5C] bg-[#0D1423] py-1.5 pr-1.5 pl-1.5 transition duration-150 hover:border-[#3B82F6]/60 md:pr-3">
                   <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#3B82F6] text-xs font-bold text-white" aria-hidden>{initials}</span>
-                  <span className="hidden max-w-36 truncate text-left text-sm font-medium md:block">{session.user.full_name}</span>
+                  <span className="hidden max-w-36 truncate text-left text-sm font-medium md:block">{fullName}</span>
                 </span>
               }>
                 {(close) => (
                   <div className="w-[min(16rem,calc(100vw-2rem))] min-w-0">
                     <div className="border-b border-[#1E2C44] px-4 py-3">
-                      <p className="truncate text-sm font-semibold">{session.user.full_name}</p>
+                      <p className="truncate text-sm font-semibold">{fullName}</p>
                       <p className="truncate text-xs text-[#94A3B8]">{session.user.email}</p>
                     </div>
                     <MenuItem onClick={() => { close(); navigate('/settings'); }}>
@@ -306,6 +307,11 @@ export function Layout({ session, currentPath, onLogout, children }: {
         </header>
 
         <main className="sx-ambient mx-auto w-full max-w-[1400px] min-w-0 px-4 py-6 sm:px-6 lg:py-8">
+          {DATA_MODE === 'sample' && (
+            <p role="status" className="mb-4 rounded-lg border border-amber-500/30 bg-amber-500/8 px-3.5 py-2.5 text-xs leading-relaxed text-amber-100">
+              Sample preview — displayed scans and findings are illustrative; live scanning is disabled in this mode.
+            </p>
+          )}
           <div className="no-print"><Breadcrumbs items={crumbsFor(currentPath)} /></div>
           <div key={currentPath} className="sx-page-enter min-w-0">{children}</div>
         </main>

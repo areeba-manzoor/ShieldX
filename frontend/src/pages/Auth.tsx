@@ -1,8 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { ArrowLeft, CheckCircle2, Eye, EyeOff, ShieldCheck } from 'lucide-react';
 import type { AuthSession } from '../types';
-import { login, register } from '../lib/api';
-import { AUTH_PROVIDERS, providerUnavailableMessage, type AuthProvider } from '../lib/authProviders';
+import { login, register, resendVerificationEmail } from '../lib/api';
+import { AUTH_PROVIDERS } from '../lib/authProviders';
 import { navigate } from '../lib/router';
 import { Button, Dialog, Field, Input, Tabs, useToast } from '../components/ui';
 import { BrandLogo } from '../components/BrandLogo';
@@ -45,11 +45,15 @@ export function Auth({ initialTab, onAuthenticated }: {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
-  const [showPw, setShowPw] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [remember, setRemember] = useState(true);
   const [terms, setTerms] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
+  const [verificationNotice, setVerificationNotice] = useState('');
+  const [resendBusy, setResendBusy] = useState(false);
+  const [resendMessage, setResendMessage] = useState('');
   const [forgotOpen, setForgotOpen] = useState(false);
 
   const validate = (): boolean => {
@@ -68,27 +72,66 @@ export function Auth({ initialTab, onAuthenticated }: {
     if (!validate()) return;
     setBusy(true); setErrors({});
     try {
-      const result = tab === 'register'
-        ? await register(name.trim(), email.trim(), password)
-        : await login(email.trim(), password);
-      toast('success', tab === 'register' ? 'Welcome to SHIELD-X.' : 'Welcome back to SHIELD-X.');
-      onAuthenticated(result.data, tab === 'login' ? remember : true);
+      if (tab === 'register') {
+        const result = await register(name.trim(), email.trim(), password);
+        if (result.data) {
+          toast('success', 'Welcome to SHIELD-X.');
+          onAuthenticated(result.data, true);
+          navigate('/dashboard');
+          return;
+        }
+        if (result.confirmationRequired) {
+          setVerificationNotice('Check your inbox for a verification link. You must verify this email before signing in.');
+          setResendMessage('');
+          setEmail(email.trim());
+          switchTab('login');
+          return;
+        }
+        setErrors({
+          form: 'Supabase returned a session during registration, so email confirmation may be disabled. No session was saved. Enable Confirm email in Supabase before allowing sign-in.',
+        });
+        return;
+      }
+      const result = await login(email.trim(), password);
+      toast('success', 'Welcome back to SHIELD-X.');
+      onAuthenticated(result.data, remember);
       navigate('/dashboard');
     } catch (err) {
       setErrors({ form: err instanceof Error ? err.message : 'Authentication failed. Try again.' });
     } finally { setBusy(false); setPassword(''); setConfirm(''); }
   };
 
-  const pwField = (id: string, label: string, value: string, set: (v: string) => void, error?: string, autoComplete = 'current-password') => (
+  const resendVerification = async () => {
+    const targetEmail = email.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(targetEmail)) {
+      setResendMessage('Enter a valid email address before requesting another verification email.');
+      return;
+    }
+    setResendBusy(true);
+    setResendMessage('');
+    try {
+      setResendMessage(await resendVerificationEmail(targetEmail));
+    } catch (err) {
+      setResendMessage(err instanceof Error ? err.message : 'Could not resend the verification email. Try again.');
+    } finally {
+      setResendBusy(false);
+    }
+  };
+
+  const pwField = (
+    id: string, label: string, value: string, set: (v: string) => void,
+    visible: boolean, setVisible: (next: (current: boolean) => boolean) => void,
+    error?: string, autoComplete = 'current-password',
+  ) => (
     <Field label={label} htmlFor={id} error={error}>
       <div className="relative">
-        <Input id={id} type={showPw ? 'text' : 'password'} value={value} invalid={!!error}
+        <Input id={id} type={visible ? 'text' : 'password'} value={value} invalid={!!error}
           autoComplete={autoComplete} placeholder="••••••••"
           onChange={(e) => set(e.target.value)} className="min-h-11 w-full min-w-0 pr-12" />
-        <button type="button" onClick={() => setShowPw((s) => !s)}
-          aria-label={showPw ? 'Hide password' : 'Show password'}
+        <button type="button" onClick={() => setVisible((current) => !current)}
+          aria-label={`${visible ? 'Hide' : 'Show'} ${label.toLowerCase()}`}
           className="absolute top-1/2 right-1 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-md text-[#94A3B8] transition hover:text-white">
-          {showPw ? <EyeOff size={17} aria-hidden /> : <Eye size={17} aria-hidden />}
+          {visible ? <EyeOff size={17} aria-hidden /> : <Eye size={17} aria-hidden />}
         </button>
       </div>
     </Field>
@@ -122,11 +165,11 @@ export function Auth({ initialTab, onAuthenticated }: {
             Build with AI.<br />Ship with <span className="text-[#22D3EE]">Confidence.</span>
           </h2>
           <p className="mt-4 max-w-md leading-relaxed break-words text-[#94A3B8]">
-            VibeGuard scans authorized repositories for vulnerabilities and exposed
-            secrets — real scanners detect, AI explains how to fix.
+            ShieldX scans supported public GitHub repositories and presents scanner
+            findings with any AI guidance included in the report.
           </p>
           <ul className="mt-7 space-y-3 text-sm text-[#CBD5E1]">
-            {['Evidence-backed findings with file and line', 'Authorized repositories only — no code execution', 'Secrets redacted from evidence and AI requests'].map((t) => (
+            {['Scanner findings with locations when available', 'Authorized public GitHub repositories only', 'AI guidance appears when returned in the scan report'].map((t) => (
               <li key={t} className="flex items-start gap-2.5">
                 <CheckCircle2 size={17} className="mt-0.5 shrink-0 text-emerald-400" aria-hidden />
                 <span className="min-w-0 break-words">{t}</span>
@@ -139,7 +182,7 @@ export function Auth({ initialTab, onAuthenticated }: {
           <div className="mb-4 text-center lg:text-left">
             <h1 className="text-[26px] leading-tight font-extrabold tracking-tight break-words">{tab === 'login' ? 'Welcome back' : 'Create your account'}</h1>
             <p className="mt-1.5 text-sm break-words text-[#94A3B8]">
-              {tab === 'login' ? 'Sign in to review scans and findings.' : 'Start scanning authorized repositories with VibeGuard.'}
+              {tab === 'login' ? 'Sign in to review scans and findings.' : 'Start scanning authorized public GitHub repositories with ShieldX.'}
             </p>
           </div>
 
@@ -147,11 +190,11 @@ export function Auth({ initialTab, onAuthenticated }: {
 
           <div className="grid gap-2.5 min-[480px]:grid-cols-2">
             {AUTH_PROVIDERS.map((provider) => (
-              <button key={provider.id} type="button"
-                onClick={() => toast('info', providerUnavailableMessage(provider.id as AuthProvider))}
-                className="flex min-h-12 w-full min-w-0 items-center justify-center gap-2.5 rounded-[10px] border border-[#2B3D5C] bg-[#0D1423] px-3 py-3 text-[13px] font-semibold whitespace-nowrap text-[#F1F5F9] transition hover:border-[#3B82F6]/60 hover:bg-[#111B2D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#22D3EE]">
+              <button key={provider.id} type="button" disabled={!provider.available}
+                aria-label={`${provider.label} unavailable`}
+                className="flex min-h-12 w-full min-w-0 items-center justify-center gap-2.5 rounded-[10px] border border-[#2B3D5C] bg-[#0D1423] px-3 py-3 text-[13px] font-semibold whitespace-nowrap text-[#94A3B8] opacity-70">
                 {provider.id === 'google' ? <GoogleMark /> : <GitHubMark />}
-                {provider.label}
+                {provider.label} <span className="text-[11px] font-normal">(Unavailable)</span>
               </button>
             ))}
           </div>
@@ -175,10 +218,21 @@ export function Auth({ initialTab, onAuthenticated }: {
               <Input id="auth-email" type="email" value={email} invalid={!!errors.email} autoComplete="email"
                 placeholder="you@company.com" onChange={(e) => setEmail(e.target.value)} className="min-h-11 w-full min-w-0" />
             </Field>
-            {pwField('auth-password', 'Password', password, setPassword, errors.password,
+            {pwField('auth-password', 'Password', password, setPassword, showPassword, setShowPassword, errors.password,
               tab === 'register' ? 'new-password' : 'current-password')}
-            {tab === 'register' && pwField('auth-confirm', 'Confirm password', confirm, setConfirm, errors.confirm, 'new-password')}
+            {tab === 'register' && pwField('auth-confirm', 'Confirm password', confirm, setConfirm,
+              showConfirmPassword, setShowConfirmPassword, errors.confirm, 'new-password')}
 
+            {verificationNotice && tab === 'login' && (
+              <div role="status" className="rounded-[10px] border border-cyan-500/30 bg-cyan-500/8 px-3.5 py-3 text-sm text-cyan-100">
+                <p>{verificationNotice}</p>
+                <button type="button" onClick={resendVerification} disabled={resendBusy}
+                  className="mt-2 min-h-11 font-semibold text-[#22D3EE] transition hover:underline disabled:opacity-60">
+                  {resendBusy ? 'Sending…' : 'Resend verification email'}
+                </button>
+                {resendMessage && <p role="status" className="mt-1 text-xs leading-relaxed text-[#CBD5E1]">{resendMessage}</p>}
+              </div>
+            )}
             {tab === 'login' ? (
               <div className="flex flex-col gap-1 text-sm min-[420px]:flex-row min-[420px]:items-center min-[420px]:justify-between">
                 <label className="flex min-h-11 cursor-pointer items-center gap-2.5 text-[#94A3B8]">
@@ -228,8 +282,7 @@ export function Auth({ initialTab, onAuthenticated }: {
 
       <Dialog open={forgotOpen} onClose={() => setForgotOpen(false)} title="Forgot password">
         <p className="text-sm leading-relaxed text-[#CBD5E1]">
-          Password reset by email isn't available yet. If you cannot sign in, please
-          contact your workspace administrator.
+          Password reset by email isn't available in the current application. Use the account recovery channel provided by your service administrator.
         </p>
         <div className="mt-5 flex justify-end">
           <Button className="min-h-11 w-full sm:w-auto" onClick={() => setForgotOpen(false)}>Understood</Button>

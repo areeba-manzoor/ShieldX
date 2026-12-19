@@ -17,6 +17,14 @@ export function parseHash(hash: string): Route {
   return { segments, query: new URLSearchParams(queryString ?? ''), path: `/${segments.join('/')}` };
 }
 
+function currentRoute(): Route {
+  const pathname = window.location.pathname.replace(/\/+$/, '') || '/';
+  if (pathname === '/auth/callback' && !window.location.hash.startsWith('#/')) {
+    return { segments: ['auth', 'callback'], query: new URLSearchParams(window.location.search), path: pathname };
+  }
+  return parseHash(window.location.hash);
+}
+
 export function navigate(path: string): void {
   const target = path.startsWith('#') ? path : `#${path}`;
   if (window.location.hash === target) window.dispatchEvent(new HashChangeEvent('hashchange'));
@@ -24,11 +32,15 @@ export function navigate(path: string): void {
 }
 
 export function useRoute(): Route {
-  const [route, setRoute] = useState<Route>(() => parseHash(window.location.hash));
+  const [route, setRoute] = useState<Route>(currentRoute);
   useEffect(() => {
-    const onChange = () => { setRoute(parseHash(window.location.hash)); window.scrollTo({ top: 0 }); };
+    const onChange = () => { setRoute(currentRoute()); window.scrollTo({ top: 0 }); };
     window.addEventListener('hashchange', onChange);
-    return () => window.removeEventListener('hashchange', onChange);
+    window.addEventListener('popstate', onChange);
+    return () => {
+      window.removeEventListener('hashchange', onChange);
+      window.removeEventListener('popstate', onChange);
+    };
   }, []);
   return route;
 }

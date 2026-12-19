@@ -33,9 +33,10 @@ export function useAsync<T>(loader: () => Promise<{ data: T }>, deps: unknown[] 
   return { data, error, loading, reload, setData };
 }
 
-export function ScanTable({ scans, onRescan, showCounts }: {
+export function ScanTable({ scans, onRescan, rescanUnavailable = false, showCounts }: {
   scans: ProjectScan[];
   onRescan?: (scan: ProjectScan) => void;
+  rescanUnavailable?: boolean;
   showCounts?: Map<string, { critical: number; high: number }>;
 }) {
   const actions = (s: ProjectScan, mobile = false) => (
@@ -44,15 +45,18 @@ export function ScanTable({ scans, onRescan, showCounts }: {
         onClick={() => navigate(`/findings?scan=${s.scan_project_id}`)}>
         <History size={14} aria-hidden /> Findings
       </Button>
-      {s.scan_status === 'Completed' && (
+      {(s.scan_status === 'Completed' || s.scan_status === 'Partial') && (
         <Button variant="ghost" className={mobile ? 'min-h-11 flex-1 px-3 py-2 text-[13px]' : 'px-2.5 py-1.5 text-[13px]'}
           onClick={() => navigate(`/report/${s.scan_project_id}`)}>
           <FileBarChart2 size={14} aria-hidden /> Report
         </Button>
       )}
-      {onRescan && (s.scan_status === 'Completed' || s.scan_status === 'Failed') && (
-        <Button variant="secondary" className={mobile ? 'min-h-11 flex-1 px-3 py-2 text-[13px]' : 'px-2.5 py-1.5 text-[13px]'} onClick={() => onRescan(s)}>
-          <RefreshCw size={14} aria-hidden /> Re-scan
+      {(onRescan || rescanUnavailable) && (s.scan_status === 'Completed' || s.scan_status === 'Partial' || s.scan_status === 'Failed') && (
+        <Button variant="secondary" disabled={rescanUnavailable}
+          title={rescanUnavailable ? 'The backend does not expose a re-scan endpoint.' : undefined}
+          className={mobile ? 'min-h-11 flex-1 px-3 py-2 text-[13px]' : 'px-2.5 py-1.5 text-[13px]'}
+          onClick={() => onRescan?.(s)}>
+          <RefreshCw size={14} aria-hidden /> {rescanUnavailable ? 'Re-scan unavailable' : 'Re-scan'}
         </Button>
       )}
     </div>
@@ -75,7 +79,7 @@ export function ScanTable({ scans, onRescan, showCounts }: {
             <dl className="mt-3 grid grid-cols-3 gap-2 text-center [&>*]:min-w-0">
               <div className="rounded-lg bg-[#0D1423] px-1 py-2">
                 <dt className="text-[10px] tracking-wide text-[#5B6B85] uppercase">Findings</dt>
-                <dd className="mt-0.5 font-semibold">{s.scan_status === 'Completed' ? s.total_findings : '—'}</dd>
+                <dd className="mt-0.5 font-semibold">{s.scan_status === 'Completed' || s.scan_status === 'Partial' ? s.total_findings : '—'}</dd>
               </div>
               {showCounts ? (
                 <>
@@ -124,7 +128,7 @@ export function ScanTable({ scans, onRescan, showCounts }: {
                   {s.branch && <span className="block truncate text-xs text-[#5B6B85]">branch: {s.branch}</span>}
                 </Td>
                 <Td><StatusPill status={s.scan_status} /></Td>
-                <Td className="font-semibold">{s.scan_status === 'Completed' ? s.total_findings : '—'}</Td>
+                <Td className="font-semibold">{s.scan_status === 'Completed' || s.scan_status === 'Partial' ? s.total_findings : '—'}</Td>
                 {showCounts && <>
                   <Td className="font-semibold text-red-300">{showCounts.get(s.scan_project_id)?.critical ?? 0}</Td>
                   <Td className="font-semibold text-orange-300">{showCounts.get(s.scan_project_id)?.high ?? 0}</Td>

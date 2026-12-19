@@ -1,24 +1,20 @@
 import { useMemo, useState } from 'react';
 import { GitCompareArrows, History as HistoryIcon, Plus, } from 'lucide-react';
-import { SCAN_STAGES, type ProjectScan } from '../types';
-import { getAllFindings, getProjects, rescan } from '../lib/api';
-import { navigate } from '../lib/router';
+import { getAllFindings, getProjects } from '../lib/api';
+import { formatDateShort, navigate } from '../lib/router';
 import { useAsync, ScanTable } from '../components/shared';
 import {
-  Button, Card, CardHeader, ConfirmDialog, EmptyState, ErrorState, LinkButton, PageHeading,
-  PageSkeleton, Pagination, Select, useToast,
+  Button, Card, CardHeader, EmptyState, ErrorState, LinkButton, PageHeading,
+  PageSkeleton, Pagination, Select,
 } from '../components/ui';
 
 const PAGE_SIZE = 8;
 
 export function History() {
-  const toast = useToast();
   const scansQ = useAsync(getProjects);
   const findingsQ = useAsync(getAllFindings);
   const [page, setPage] = useState(1);
   const [statusFilter, setStatusFilter] = useState('All');
-  const [rescanTarget, setRescanTarget] = useState<ProjectScan | null>(null);
-  const [busy, setBusy] = useState(false);
   const [compareA, setCompareA] = useState('');
   const [compareB, setCompareB] = useState('');
 
@@ -43,19 +39,6 @@ export function History() {
   const error = scansQ.error ?? findingsQ.error;
   if (error) return <ErrorState message={error} onRetry={() => { void scansQ.reload(); void findingsQ.reload(); }} />;
 
-  const doRescan = async () => {
-    if (!rescanTarget) return;
-    setBusy(true);
-    try {
-      const result = await rescan(rescanTarget.scan_project_id);
-      toast('success', 'Re-scan submitted as a new run.');
-      setRescanTarget(null);
-      navigate(`/scan/${result.data.scan_project_id}/progress`);
-    } catch (err) {
-      toast('error', err instanceof Error ? err.message : 'Could not start a re-scan.');
-    } finally { setBusy(false); }
-  };
-
   return (
     <div className="min-w-0">
       <PageHeading title="My Scans"
@@ -64,7 +47,7 @@ export function History() {
 
       <Card className="mb-6 min-w-0 overflow-hidden">
         <CardHeader title="Compare scans"
-          subtitle="Compare two completed scans of a project: new, resolved, persistent, and severity-changed findings."
+          subtitle="Compare two completed scans of a project: added, not detected later, persistent, and severity-changed findings."
           action={<GitCompareArrows size={19} className="text-[#22D3EE]" aria-hidden />} />
         <div className="grid grid-cols-1 items-end gap-3 p-4 sm:p-5 md:grid-cols-[1fr_1fr_auto] [&>*]:min-w-0">
           <label className="block min-w-0">
@@ -73,7 +56,7 @@ export function History() {
               <option value="">Select completed scan…</option>
               {completed.map((s) => (
                 <option key={s.scan_project_id} value={s.scan_project_id} disabled={s.scan_project_id === compareB}>
-                  {s.project_name} — {new Date(s.started_at).toLocaleDateString()}
+                  {s.project_name} — {formatDateShort(s.started_at)}
                 </option>
               ))}
             </Select>
@@ -84,7 +67,7 @@ export function History() {
               <option value="">Select completed scan…</option>
               {completed.map((s) => (
                 <option key={s.scan_project_id} value={s.scan_project_id} disabled={s.scan_project_id === compareA}>
-                  {s.project_name} — {new Date(s.started_at).toLocaleDateString()}
+                  {s.project_name} — {formatDateShort(s.started_at)}
                 </option>
               ))}
             </Select>
@@ -98,7 +81,7 @@ export function History() {
           <p className="px-4 pb-4 text-[13px] break-words text-amber-300 sm:px-5">Choose two different scans to compare.</p>
         )}
         <p className="px-4 pb-5 text-xs leading-relaxed break-words text-[#5B6B85] sm:px-5">
-          Only completed scans can be compared. A finding is never called resolved based on a failed or incomplete scan.
+          Only completed scans can be compared. The comparison shows absence from a later result, not a verified fix.
         </p>
       </Card>
 
@@ -108,7 +91,7 @@ export function History() {
             <Select aria-label="Filter by scan status" value={statusFilter} className="min-h-11 w-full min-w-0 sm:w-48"
               onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}>
               <option>All</option>
-              {[...SCAN_STAGES, 'Failed' as const].map((st) => <option key={st}>{st}</option>)}
+              {['Pending', 'Running', 'Completed', 'Partial', 'Failed'].map((st) => <option key={st}>{st}</option>)}
             </Select>
           } />
         {filtered.length === 0 ? (
@@ -118,7 +101,7 @@ export function History() {
         ) : (
           <>
             <ScanTable scans={filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE)}
-              showCounts={counts} onRescan={setRescanTarget} />
+              showCounts={counts} rescanUnavailable />
             <div className="min-w-0 px-4">
               <Pagination page={safePage} pages={pages} total={filtered.length} onPage={setPage} />
             </div>
@@ -126,15 +109,6 @@ export function History() {
         )}
       </Card>
 
-      <ConfirmDialog open={!!rescanTarget} busy={busy} confirmLabel="Start re-scan"
-        title="Re-scan repository" onClose={() => setRescanTarget(null)} onConfirm={() => void doRescan()}
-        body={rescanTarget && (
-          <div className="space-y-3">
-            <p>A new scan run will be created for <strong className="text-[#F1F5F9]">{rescanTarget.project_name}</strong>.
-            The previous run and its findings stay in history for comparison.</p>
-            <p className="font-mono text-[13px] break-all text-[#94A3B8]">{rescanTarget.repository_url}</p>
-          </div>
-        )} />
     </div>
   );
 }

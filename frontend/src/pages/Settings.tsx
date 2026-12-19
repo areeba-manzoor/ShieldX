@@ -16,23 +16,21 @@ export function Settings({ session, onSessionChange, onLogout }: {
 }) {
   const toast = useToast();
   const [section, setSection] = useState<Section>('profile');
-  const [name, setName] = useState(session.user.full_name);
+  const [name, setName] = useState(session.user.full_name ?? '');
   const [nameError, setNameError] = useState('');
   const [signOutOpen, setSignOutOpen] = useState(false);
 
-  useEffect(() => { setName(session.user.full_name); }, [session.user.full_name]);
+  useEffect(() => { setName(session.user.full_name ?? ''); }, [session.user.full_name]);
 
   const saveProfile = (ev: FormEvent) => {
     ev.preventDefault();
     if (name.trim().length < 2) { setNameError('Enter your full name.'); return; }
     setNameError('');
     if (DATA_MODE === 'api') {
-      // No profile-update endpoint exists yet: never claim a server save.
-      toast('info', "Profile updates aren't available yet. Nothing was changed.");
       return;
     }
     onSessionChange({ ...session, user: { ...session.user, full_name: name.trim() } });
-    toast('success', 'Profile updated.');
+    toast('success', 'Sample profile updated in this browser preview.');
   };
 
   return (
@@ -49,17 +47,22 @@ export function Settings({ session, onSessionChange, onLogout }: {
       {section === 'profile' && (
         <div className="space-y-6">
           <Card className="min-w-0 overflow-hidden">
-            <CardHeader title="Profile information" subtitle="Your name as it appears across SHIELD-X." />
+            <CardHeader title="Profile information" subtitle={DATA_MODE === 'api'
+              ? 'Profile editing is unavailable because the backend has no profile-update endpoint.'
+              : 'Your name as it appears in this local sample preview.'} />
             <form onSubmit={saveProfile} noValidate className="min-w-0 space-y-4 p-4 sm:p-5">
               <Field label="Full name" htmlFor="settings-name" error={nameError}>
                 <Input id="settings-name" value={name} invalid={!!nameError} autoComplete="name"
+                  disabled={DATA_MODE === 'api'}
                   onChange={(e) => setName(e.target.value)} className="min-h-11 w-full min-w-0" />
               </Field>
               <Field label="Email" htmlFor="settings-email"
-                hint="Contact your workspace administrator to change your email address.">
+                hint="Email address changes are not available in this application.">
                 <Input id="settings-email" type="email" value={session.user.email} disabled className="min-h-11 w-full min-w-0" />
               </Field>
-              <Button type="submit" className="min-h-11 w-full sm:w-auto">Save profile</Button>
+              <Button type="submit" disabled={DATA_MODE === 'api'} className="min-h-11 w-full sm:w-auto">
+                {DATA_MODE === 'api' ? 'Profile editing unavailable' : 'Save sample profile'}
+              </Button>
             </form>
           </Card>
           <Card className="min-w-0 overflow-hidden">
@@ -73,7 +76,7 @@ export function Settings({ session, onSessionChange, onLogout }: {
               <div><dt className="sx-meta">Member since</dt>
                 <dd className="mt-0.5 font-medium">{formatDate(session.user.created_at)}</dd></div>
               <div><dt className="sx-meta">User ID</dt>
-                <dd className="mt-0.5 font-mono text-xs break-all">{session.user.user_id}</dd></div>
+                <dd className="mt-0.5 font-mono text-xs break-all">{session.user.id}</dd></div>
               <div><dt className="sx-meta">Credentials</dt>
                 <dd className="mt-0.5 font-medium break-words">Never displayed or stored in the frontend</dd></div>
             </dl>
@@ -88,8 +91,8 @@ export function Settings({ session, onSessionChange, onLogout }: {
             <div className="flex min-w-0 items-start gap-3 p-4 text-sm leading-relaxed break-words text-[#CBD5E1] sm:p-5">
               <KeyRound size={18} className="mt-0.5 shrink-0 text-[#22D3EE]" aria-hidden />
               <p>
-                Password changes are handled through a verified email flow. For your
-                security, SHIELD-X never displays or stores your password in the browser.
+                Password reset and password changes are not available through this application.
+                The password field is sent only to the authentication service during sign-in or registration.
               </p>
             </div>
           </Card>
@@ -114,9 +117,9 @@ export function Settings({ session, onSessionChange, onLogout }: {
             <ul className="space-y-3 p-4 text-sm leading-relaxed break-words text-[#CBD5E1] sm:p-5">
               {[
                 'Only submit repositories you own or have explicit permission to scan.',
-                'Use HTTPS URLs from GitHub, GitLab, or Bitbucket. Never embed credentials or personal access tokens in the URL.',
-                'Private repositories require secure authorization — never share tokens in chat, issues, or code.',
-                'Repository content is untrusted: it is processed in isolation and never executed by default.',
+                'The current scanner accepts public GitHub HTTPS URLs only. Private repositories and other Git hosts are not supported.',
+                'Never embed credentials or personal access tokens in the URL.',
+                'Repository code is downloaded for scanning and is not executed by the scanner workflow.',
               ].map((t) => (
                 <li key={t} className="flex min-w-0 gap-2.5">
                   <GitBranch size={15} className="mt-0.5 shrink-0 text-[#22D3EE]" aria-hidden /> <span className="min-w-0 flex-1 break-words">{t}</span>
@@ -132,9 +135,9 @@ export function Settings({ session, onSessionChange, onLogout }: {
           <CardHeader title="Privacy information" />
           <div className="min-w-0 space-y-4 p-4 text-sm leading-relaxed break-words text-[#CBD5E1] sm:p-5">
             {[
-              ['What is stored', 'Account details, submitted repository URLs, scan status, scanner findings (with secrets redacted), and generated reports — matching the four-table design: Users, Projects_Scans, Findings, Reports.'],
-              ['AI data minimization', 'AI receives only the finding context needed to explain it. Credentials and full source code are not sent for explanation.'],
-              ['Evidence handling', 'Secret values are redacted in evidence, logs, and reports. If a real secret is ever exposed, rotate it immediately.'],
+              ['What is stored', 'Account details, submitted repository URLs, scan status, scanner finding metadata, recommendations, and report JSON — matching the four-table design: Users, Projects_Scans, Findings, Reports.'],
+              ['AI data sent for explanations', 'The backend sends selected finding fields, such as title, description, scanner, rule, location, and recommendation, to its configured AI provider. It applies pattern-based redaction to selected text, which may not catch every secret.'],
+              ['Finding data', 'Normalized finding records have no code-evidence field, but report JSON may contain additional raw scanner output. Review a report before sharing it.'],
               ['Honest limits', 'SHIELD-X does not guarantee an application is completely secure and is not a replacement for a professional security audit.'],
             ].map(([t, b]) => (
               <section key={t} className="flex min-w-0 gap-3">

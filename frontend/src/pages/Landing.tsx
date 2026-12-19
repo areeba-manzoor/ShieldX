@@ -14,16 +14,16 @@ import { FinalCta } from '../components/public';
  */
 const HIGHLIGHTS = [
   { icon: FileSearch, title: 'Source Code Security Analysis', body: 'Real scanner rules inspect your code for known vulnerability patterns.' },
-  { icon: Bug, title: 'Evidence-Based Findings', body: 'Every finding carries its rule, file, line and redacted evidence.' },
-  { icon: Sparkles, title: 'AI-Assisted Explanations', body: 'AI explains scanner findings in plain language — it never invents them.' },
-  { icon: ShieldCheck, title: 'Remediation Guidance', body: 'Step-by-step fixes, verified by a follow-up scan.' },
+  { icon: Bug, title: 'Scanner Findings', body: 'Review scanner, severity, rule and location details when provided.' },
+  { icon: Sparkles, title: 'AI-Assisted Explanations', body: 'Review AI explanation and impact content when returned with a scan.' },
+  { icon: ShieldCheck, title: 'Remediation Guidance', body: 'Review scanner recommendations and any separately returned AI guidance.' },
 ];
 
 const WORKFLOW_PREVIEW = [
   { icon: GitBranch, label: 'Connect repository' },
   { icon: ScanSearch, label: 'Security analysis' },
   { icon: Bug, label: 'Review findings' },
-  { icon: ShieldCheck, label: 'Fix & re-scan' },
+  { icon: ShieldCheck, label: 'Review report' },
 ];
 
 function HeroVisual() {
@@ -34,16 +34,14 @@ function HeroVisual() {
     { sev: 'Low' as const, title: 'Stack trace exposure', loc: 'src/middleware/errors.js:11' },
   ];
   return (
-    <div className="sx-card relative min-w-0 max-w-full overflow-hidden transition-transform duration-300 sm:hover:-translate-y-0.5" aria-label="VibeGuard findings interface preview">
+    <div className="sx-card relative min-w-0 max-w-full overflow-hidden transition-transform duration-300 sm:hover:-translate-y-0.5" aria-label="ShieldX findings interface preview">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1E2C44] px-4 py-3.5 sm:px-5">
         <span className="flex items-center gap-2 text-sm font-semibold">
-          <ScanSearch size={16} className="text-[#22D3EE]" aria-hidden /> VibeGuard scan
+        <ScanSearch size={16} className="text-[#22D3EE]" aria-hidden /> Sample findings preview
         </span>
-        <span className="rounded-full border border-[#2B3D5C] bg-[#0D1423] px-2.5 py-1 text-[11px] font-medium text-[#94A3B8]">Findings overview</span>
+        <span className="rounded-full border border-[#2B3D5C] bg-[#0D1423] px-2.5 py-1 text-[11px] font-medium text-[#94A3B8]">Illustrative sample</span>
       </div>
-      <div aria-hidden className="h-0.5 overflow-hidden bg-[#1E2C44]">
-        <div className="sx-bar-grow h-full w-1/3 animate-pulse bg-[#22D3EE]/80" />
-      </div>
+      <div aria-hidden className="h-0.5 bg-[#1E2C44]" />
       <div className="relative min-w-0 px-4 py-4 sm:px-5">
         <p className="overflow-x-auto font-mono text-[11px] break-all whitespace-nowrap text-[#94A3B8] sm:text-xs">github.com/example/task-manager-api · main</p>
         <div className="mt-4 space-y-2.5">
@@ -59,7 +57,7 @@ function HeroVisual() {
         </div>
         <div className="mt-4 flex min-w-0 items-start gap-2 rounded-[10px] border border-cyan-500/30 bg-cyan-500/8 px-3.5 py-3 text-[13px] leading-relaxed break-words text-cyan-100 sm:items-center">
           <Sparkles size={15} className="shrink-0 text-[#22D3EE]" aria-hidden />
-          AI explanation ready: rotate the exposed key and move it to an environment variable.
+          Illustrative AI guidance: rotate a confirmed exposed key and move it to a secure secret store.
         </div>
       </div>
     </div>
@@ -76,12 +74,12 @@ export function Landing() {
           <Reveal className="min-w-0">
             <p className="inline-flex max-w-full flex-wrap items-center gap-2 rounded-full border border-[#2B3D5C] bg-[#0D1423] px-3.5 py-1.5 text-xs font-medium text-[#94A3B8]">
               <span className="sx-pulse-dot h-2 w-2 rounded-full bg-[#22D3EE]" aria-hidden />
-              VibeGuard · source-code security scanner
+              ShieldX · source-code security scanner
             </p>
             <h1 className="sx-display mt-6 break-words">Build with AI.<br />Ship with <span className="text-[#22D3EE]">Confidence.</span></h1>
             <p className="mt-6 max-w-xl text-base leading-relaxed break-words text-[#94A3B8] sm:text-lg">
-              SHIELD-X finds security weaknesses in your code before they reach production —
-              with evidence-backed findings and AI-assisted guidance you can act on.
+              SHIELD-X runs security scanners on supported public GitHub repositories and
+              presents returned findings with any available AI-assisted guidance.
             </p>
             <div className="mt-8 flex flex-col gap-3 min-[430px]:flex-row min-[430px]:flex-wrap">
               <LinkButton to="/login?tab=register" className="min-h-12 w-full px-6 py-3.5 text-base min-[430px]:w-auto">
@@ -92,7 +90,7 @@ export function Landing() {
               </LinkButton>
             </div>
             <ul className="mt-8 flex flex-col gap-x-6 gap-y-2 text-sm text-[#94A3B8] min-[430px]:flex-row min-[430px]:flex-wrap">
-              {['Evidence-backed findings', 'Authorized repos only', 'No code execution'].map((t) => (
+              {['Scanner-reported findings', 'Public GitHub repos only', 'Synchronous scan results'].map((t) => (
                 <li key={t} className="flex items-center gap-2">
                   <CheckCircle2 size={15} className="text-emerald-400" aria-hidden /> {t}
                 </li>
@@ -177,7 +175,7 @@ export function Landing() {
 
       <FinalCta
         title="Scan before you ship."
-        body="Connect an authorized repository and see what VibeGuard finds — or explore the platform first."
+        body="Connect an authorized public GitHub repository and review the completed scan results — or explore the platform first."
         secondaryLabel="Explore Features"
         secondaryTo="/features"
       />

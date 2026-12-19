@@ -10,7 +10,7 @@ import {
 
 /* --------------------------- Repository URL --------------------------- */
 
-export const SUPPORTED_HOSTS = ['github.com', 'gitlab.com', 'bitbucket.org'];
+export const SUPPORTED_HOSTS = ['github.com'];
 
 export interface RepoUrlValidation { valid: boolean; error?: string; }
 
@@ -24,6 +24,7 @@ export interface RepoUrlValidation { valid: boolean; error?: string; }
 export function validateRepositoryUrl(raw: string): RepoUrlValidation {
   const value = raw.trim();
   if (!value) return { valid: false, error: 'Repository URL is required.' };
+  if (value.length > 500) return { valid: false, error: 'Repository URL is too long.' };
   let url: URL;
   try { url = new URL(value); }
   catch { return { valid: false, error: 'Enter a valid repository URL, e.g. https://github.com/owner/repository' }; }
@@ -35,15 +36,20 @@ export function validateRepositoryUrl(raw: string): RepoUrlValidation {
     return { valid: false, error: 'Repository URLs with a custom port are not supported.' };
   if (url.search || url.hash)
     return { valid: false, error: 'Remove the query string / fragment — submit the plain repository URL, never a URL containing a token.' };
-  const host = url.hostname.toLowerCase().replace(/^www\./, '');
+  const host = url.hostname.toLowerCase();
   if (!SUPPORTED_HOSTS.includes(host))
-    return { valid: false, error: 'Only GitHub, GitLab, or Bitbucket repository URLs are supported.' };
+    return { valid: false, error: 'Only public GitHub repository URLs are supported.' };
   const segments = url.pathname.split('/').filter(Boolean);
   if (segments.length !== 2)
     return { valid: false, error: 'URL must point to a repository, e.g. https://github.com/owner/repository' };
   const [owner, repo] = segments as [string, string];
   const repoName = repo.replace(/\.git$/i, '');
-  if (!/^[\w.-]+$/.test(owner) || !/^[\w.-]+$/.test(repoName) || owner.startsWith('.') || repoName.startsWith('.'))
+  if (
+    owner.length > 39 ||
+    !/^[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?$/.test(owner) ||
+    repoName.length > 100 ||
+    !/^[a-zA-Z0-9._-]+$/.test(repoName)
+  )
     return { valid: false, error: 'Repository owner or name contains unsupported characters.' };
   return { valid: true };
 }
@@ -69,9 +75,7 @@ export type FindingSortKey = 'severity' | 'title' | 'detected_at' | 'status';
 export interface FindingFilters {
   search: string;
   severity: string;
-  confidence: string;
   status: string;
-  category: string;
   project: string;
   scanId: string;
 }
@@ -89,9 +93,7 @@ export function filterFindings(
   return findings.filter((x) => (
     (filters.scanId === 'All' || x.scan_project_id === filters.scanId) &&
     (filters.severity === 'All' || x.severity === filters.severity) &&
-    (filters.confidence === 'All' || x.confidence === filters.confidence) &&
     (filters.status === 'All' || x.status === filters.status) &&
-    (filters.category === 'All' || x.category === filters.category) &&
     (filters.project === 'All' || projectNameByScanId.get(x.scan_project_id) === filters.project) &&
     (!q || x.title.toLowerCase().includes(q) || x.rule_id.toLowerCase().includes(q) ||
       x.file_path.toLowerCase().includes(q))

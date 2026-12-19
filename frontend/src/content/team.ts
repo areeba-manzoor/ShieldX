@@ -106,7 +106,7 @@ export const featuredProjects: FeaturedProject[] = [
     name: 'SHIELD-X',
     category: 'Application Security · DevSecOps',
     description:
-      'AI-assisted application security platform. Its scanner, VibeGuard, analyzes authorized Git repositories with evidence-based security scanning, and AI explains findings with practical remediation guidance.',
+      'AI-assisted application security platform. ShieldX scans supported public GitHub repositories and presents scanner findings with any returned AI guidance.',
     contributors:
       'Team collaboration — Muhammad Shaf (Team Lead), Areeba (Co-Leader), with Maryam Zahra, Insha, Abeeha Farrukh and Nadia.',
     status: 'Hackathon prototype in active development.',

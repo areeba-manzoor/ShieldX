@@ -22,9 +22,6 @@ describe('validateRepositoryUrl', () => {
   it.each([
     'https://github.com/owner/repository',
     'https://github.com/owner/repository.git',
-    'https://gitlab.com/group/project',
-    'https://bitbucket.org/team/repo',
-    'https://www.github.com/owner/repository',
   ])('accepts %s', (url) => expect(validateRepositoryUrl(url).valid).toBe(true));
 
   it.each([
@@ -33,6 +30,9 @@ describe('validateRepositoryUrl', () => {
     'https://github.com/owner/repo/issues',
     'https://evil.example.com/owner/repo',
     'https://github.com.evil.com/owner/repo',
+    'https://gitlab.com/group/project',
+    'https://bitbucket.org/team/repo',
+    'https://www.github.com/owner/repository',
     'https://user:token@github.com/owner/repo',
     'https://github.com/owner/repo?access_token=secret',
     'https://github.com/owner/repo#readme',
@@ -58,8 +58,7 @@ describe('filterFindings / sortFindings / paginate', () => {
   ];
   const names = new Map([['s1', 'Project One'], ['s2', 'Project Two']]);
   const all = {
-    search: '', severity: 'All', confidence: 'All', status: 'All',
-    category: 'All', project: 'All', scanId: 'All',
+    search: '', severity: 'All', status: 'All', project: 'All', scanId: 'All',
   };
 
   it('filters by severity, project, scan and search', () => {
@@ -67,7 +66,6 @@ describe('filterFindings / sortFindings / paginate', () => {
     expect(filterFindings(rows, { ...all, project: 'Project Two' }, names).map((x) => x.finding_id)).toEqual(['b']);
     expect(filterFindings(rows, { ...all, scanId: 's1', status: 'Fixed' }, names).map((x) => x.finding_id)).toEqual(['c']);
     expect(filterFindings(rows, { ...all, search: 'beta' }, names).map((x) => x.finding_id)).toEqual(['b']);
-    expect(filterFindings(rows, { ...all, category: 'Exposed Secrets' }, names)).toHaveLength(1);
   });
 
   it('sorts by severity with deterministic tie-break and direction', () => {

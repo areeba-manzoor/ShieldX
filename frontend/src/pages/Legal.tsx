@@ -1,8 +1,8 @@
-import { Download, Eye, FileText } from 'lucide-react';
+import { FileText } from 'lucide-react';
 import { privacyDocument, termsDocument, type LegalBlock, type LegalDocument } from '../content/legal';
 
 /**
- * Renders the official legal document verbatim (see src/content/legal.ts).
+ * Renders the current prototype-scoped legal page content.
  * The shared public navigation/footer come from PublicLayout in App.tsx.
  */
 function Block({ block }: { block: LegalBlock }) {
@@ -80,15 +80,8 @@ function LegalPage({ doc }: { doc: LegalDocument }) {
       <p className="mt-1 text-sm break-words text-[#94A3B8]">{textOf(coverProduct)}</p>
       <p className="mt-3 text-sm leading-relaxed break-words whitespace-pre-line text-[#94A3B8]">{textOf(coverMeta)}</p>
 
-      <div className="mt-6 flex flex-col gap-2.5 min-[430px]:flex-row min-[430px]:flex-wrap">
-        <a href={doc.pdfPath} target="_blank" rel="noreferrer"
-          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[10px] bg-[#3B82F6] px-4 py-2.5 text-sm font-medium whitespace-nowrap text-white transition duration-150 hover:bg-[#2563EB]">
-          <Eye size={15} aria-hidden /> View original PDF
-        </a>
-        <a href={doc.docxPath} download
-          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[10px] border border-[#2B3D5C] bg-[#17243A] px-4 py-2.5 text-sm font-medium whitespace-nowrap text-[#F1F5F9] transition duration-150 hover:border-[#3B82F6] hover:bg-[#1B2C47]">
-          <Download size={15} aria-hidden /> Download original document
-        </a>
+      <div role="note" className="mt-6 rounded-xl border border-amber-500/30 bg-amber-500/5 px-4 py-3 text-sm leading-relaxed text-[#CBD5E1]">
+        This page describes the current prototype and is not legal advice. Contact, jurisdiction, liability, and website details require owner and counsel review. Supplied PDF and DOCX source copies are not linked because they contain outdated product-scope statements.
       </div>
 
       <div className="mt-10 border-t border-[#1E2C44] pt-8">

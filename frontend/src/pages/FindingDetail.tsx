@@ -56,27 +56,32 @@ export function FindingDetail({ findingId }: { findingId: string }) {
         <ArrowLeft size={15} aria-hidden /> Back to Findings
       </LinkButton>
       <PageHeading title={finding.title}
-        subtitle={`${finding.category} · detected by ${finding.scanner ?? 'security scanner'}${finding.detected_at ? ` · ${formatDate(finding.detected_at)}` : ''}`}
+        subtitle={`Detected by ${finding.scanner ?? 'security scanner'}${finding.detected_at ? ` · ${formatDate(finding.detected_at)}` : ''}`}
         />
 
       <div className="mb-6 flex flex-wrap items-center gap-2.5">
         <SeverityBadge severity={finding.severity} />
         <StatusPill status={finding.status} />
-        <span className="rounded-full border border-[#2B3D5C] bg-[#0D1423] px-2.5 py-0.5 text-[11px] font-medium text-[#CBD5E1]">
-          Confidence: {finding.confidence}
-        </span>
         <span className="max-w-full rounded-full border border-[#2B3D5C] bg-[#0D1423] px-2.5 py-0.5 font-mono text-[11px] break-all text-[#94A3B8]">
-          {finding.rule_id}
+          {finding.rule_id || 'Rule ID not provided'}
         </span>
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-[1.55fr_1fr] [&>*]:min-w-0">
         <div className="min-w-0 space-y-4 sm:space-y-6">
           <Card className="min-w-0 overflow-hidden">
-            <CardHeader title="Evidence" subtitle="Scanner evidence with secrets redacted — never the real secret value" />
-            <div className="min-w-0 overflow-x-auto p-4 sm:p-5">
-              <CodeSnippet code={finding.evidence} title={`${finding.file_path} · line ${finding.line_number}`}
-                startLine={finding.line_number} />
+            <CardHeader title="Original scanner finding" subtitle="The normalized finding record has no code-evidence field; scanner output in report JSON may include additional data." />
+            <div className="min-w-0 space-y-3 p-4 text-sm leading-relaxed break-words text-[#CBD5E1] sm:p-5">
+              <p>{finding.description || 'The backend did not include a finding description.'}</p>
+              <p className="text-[13px] text-[#94A3B8]">
+                Location: {finding.file_path || 'not recorded'}{finding.line_number != null ? `:${finding.line_number}` : ''}
+              </p>
+              {finding.recommendation && (
+                <section className="border-t border-[#1E2C44] pt-3">
+                  <h3 className="mb-1.5 font-semibold text-[#F1F5F9]">Scanner recommendation</h3>
+                  <p>{finding.recommendation}</p>
+                </section>
+              )}
             </div>
           </Card>
 
@@ -88,13 +93,19 @@ export function FindingDetail({ findingId }: { findingId: string }) {
                 The scanner detected this issue. The explanation, impact, and remediation below are
                 AI-assisted guidance to help you understand and fix it.
               </p>
-              <section><h3 className="mb-1.5 font-semibold text-[#F1F5F9]">What the issue is</h3><p>{finding.explanation}</p></section>
+              {finding.explanation ? (
+                <section><h3 className="mb-1.5 font-semibold text-[#F1F5F9]">What the issue is</h3><p>{finding.explanation}</p></section>
+              ) : (
+                <p className="rounded-[10px] border border-[#2B3D5C] bg-[#0D1423] px-3.5 py-3 text-[#94A3B8]">
+                  No AI explanation is stored for this finding.
+                </p>
+              )}
               {finding.impact && (
                 <section><h3 className="mb-1.5 font-semibold text-[#F1F5F9]">Potential impact</h3><p>{finding.impact}</p></section>
               )}
               <section>
                 <h3 className="mb-1.5 font-semibold text-[#F1F5F9]">Recommended remediation</h3>
-                <p>{finding.remediation}</p>
+                <p>{finding.remediation || 'No AI remediation was stored for this finding.'}</p>
                 {finding.remediation_code && (
                   <div className="mt-3 min-w-0 overflow-x-auto"><CodeSnippet code={finding.remediation_code} title="secure approach (example)" /></div>
                 )}
@@ -106,7 +117,7 @@ export function FindingDetail({ findingId }: { findingId: string }) {
                   </h3>
                   <p>{finding.verification}</p>
                   <p className="mt-2 text-[13px] text-[#94A3B8]">
-                    A finding is only considered resolved after a follow-up scan confirms it is no longer detected.
+                    A comparison may show that a finding was not returned in a later scan; the current API does not verify fixes.
                   </p>
                 </section>
               )}
@@ -121,10 +132,10 @@ export function FindingDetail({ findingId }: { findingId: string }) {
               <div><dt className="sx-meta">Repository</dt>
                 <dd className="mt-0.5 font-mono text-[13px] break-all">{scan?.repository_url ?? '—'}</dd></div>
               <div><dt className="sx-meta">Branch</dt>
-                <dd className="mt-0.5 flex min-w-0 items-center gap-1.5 break-all"><GitBranch size={13} className="shrink-0" aria-hidden /> {scan?.branch ?? 'default'}</dd></div>
+                <dd className="mt-0.5 flex min-w-0 items-center gap-1.5 break-all"><GitBranch size={13} className="shrink-0" aria-hidden /> {scan?.branch ?? 'Default branch (name unavailable)'}</dd></div>
               <div><dt className="sx-meta">File</dt>
-                <dd className="mt-0.5 font-mono text-[13px] break-all">{finding.file_path}</dd></div>
-              <div><dt className="sx-meta">Line</dt><dd className="mt-0.5 font-medium">{finding.line_number}</dd></div>
+                <dd className="mt-0.5 font-mono text-[13px] break-all">{finding.file_path || 'Not recorded'}</dd></div>
+              <div><dt className="sx-meta">Line</dt><dd className="mt-0.5 font-medium">{finding.line_number ?? 'Not recorded'}</dd></div>
               <div><dt className="sx-meta">Project</dt><dd className="mt-0.5 font-medium break-words">{scan?.project_name ?? '—'}</dd></div>
             </dl>
           </Card>

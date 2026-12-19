@@ -1,7 +1,12 @@
-# SHIELD-X Frontend — Phase 1 Audit & Phase 6 Final Delivery Report
+# SHIELD-X Frontend — Historical Phase 1 Audit & Phase 6 Delivery Report
 
 Date: 2026-12-18 · Scope: `frontend/` only · Backend: not connected yet (teammate
 will connect later) · Nothing pushed to GitHub in this pass.
+
+> Historical pre-integration snapshot. Its API assumptions and demo-stage
+> descriptions below are superseded by the current backend integration; use
+> `frontend/README.md` for the supported routes, response mapping, and current
+> limitations.
 
 ## 1. Existing frontend audit (pre-upgrade version)
 
@@ -86,13 +91,11 @@ actions explain the missing backend endpoint instead of pretending.
 
 ## 4. API endpoints integrated (client-side)
 
-`POST /api/auth/register`, `POST /api/auth/login`, `GET /api/projects`,
-`POST /api/projects`, `GET /api/projects-scans/:id`,
-`POST /api/projects-scans/:id/rescan`, `GET /api/projects-scans/:id/findings`,
-`GET /api/findings/:id`, `GET /api/projects-scans/:id/report`.
-Auth response shape assumed `{ user, token }` — confirm with backend team.
-No status-update/profile/password/reset endpoints exist in the contract; UI
-says so honestly.
+This section records the pre-integration API assumptions and is not the current
+contract. The frontend now uses `POST /api/auth/register`,
+`POST /api/auth/login`, `GET /api/auth/me`, `POST /api/scans`,
+`GET /api/scans/history`, and `GET /api/scans/:scanId`. See the current
+`frontend/README.md` for request/response details and unsupported actions.
 
 ## 5. Demo-only functionality
 
@@ -102,9 +105,10 @@ two comparable completed scans of one repo); simulated stage progression;
 local finding-status changes; local profile-name change; notifications derived
 from sample data. All labelled in UI.
 
-## 6. Known limitations
+## 6. Known limitations at the time of this historical report
 
-- Backend not connected: no real scanning/auth; demo data until endpoints exist.
+- Backend was not connected at the time; current integration status is
+  documented in `frontend/README.md`.
 - Comparison identity (rule+file+line) treats moved code as resolved + new.
 - Finding `category`, `detected_at`, `remediation_code`, report
   `checks_not_performed`, scan `failure_reason` are frontend-expected fields the
@@ -146,7 +150,7 @@ reference document with photographs. Only `frontend/` modified; nothing pushed.
 
 ### 1. Pages created / redesigned
 - New public pages: About SHIELD-X (`#/about`, research-report content only:
-  vision, VibeGuard capabilities with coverage honesty, workflow, audience,
+  vision, ShieldX capabilities with coverage honesty, workflow, audience,
   research evidence with sample/method/limitation caveats, security/privacy
   approach, honest hackathon-prototype status, disclaimer), Our Team
   (`#/team`), Terms & Conditions (`#/terms`), Privacy Policy (`#/privacy`).
@@ -420,16 +424,11 @@ disables all animation/transitions and forces revealed content visible
   (1200px wide, resize/compression only, appearance untouched), referenced
   once in `src/content/team.ts`; lead-card crop `object-position: 55% 25%`
   keeps his face framed on desktop and mobile. Other members untouched.
-- Legal: supplied `shield_x_term_and_conditions.docx` contains BOTH the
-  Privacy Policy (Part 1) and Terms of Service (Part 2), Version 1.0,
-  December 2026. Both pages now render the full text verbatim, extracted
-  programmatically into `src/content/legal.ts` (document order, both tables
-  included, bracketed placeholders preserved exactly). Original document
-  served at `public/legal/shield-x-privacy-and-terms.pdf` (LibreOffice
-  conversion, "View original PDF") and `.docx` (download). Temporary legal
-  structure removed. Owner must still fill bracketed placeholders
-  ([privacy contact email], [jurisdiction], liability cap, etc.) before
-  launch.
+- Legal: `src/content/legal.ts` describes the current prototype rather than
+  reproducing the supplied legal document verbatim. The older PDF and DOCX
+  downloads were removed because they contain outdated product capabilities
+  and branding. The owner and counsel must review the current legal copy and
+  complete its bracketed placeholders before launch.
 
 ### Navigation root cause and fix
 Reproduced in headless Chrome. Causes: (1) Landing owned a bespoke
