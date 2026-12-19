@@ -1,4 +1,4 @@
-import { ArrowRight, Award, ExternalLink, Glasses, GraduationCap, ShieldCheck, Sparkles, Users } from 'lucide-react';
+import { ArrowRight, Award, ExternalLink, GraduationCap, ShieldCheck, Sparkles, Users } from 'lucide-react';
 import { coLeader, featuredProjects, teamLead, teamMembers, type TeamMember } from '../content/team';
 import { Reveal } from '../components/motion';
 
@@ -141,19 +141,17 @@ export function Team() {
           ))}
         </div>
 
-        {/* Products & Projects */}
+        {/* The project this team is building */}
         <div className="mt-12 sm:mt-16">
-          <p className="text-xs font-bold tracking-[0.2em] text-[#22D3EE] uppercase">Products &amp; Projects</p>
-          <Reveal><h2 className="sx-h1 mt-3 break-words">Featured work</h2></Reveal>
-          <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 [&>*]:min-w-0">
+          <p className="text-xs font-bold tracking-[0.2em] text-[#22D3EE] uppercase">The Project</p>
+          <Reveal><h2 className="sx-h1 mt-3 break-words">What we are building together</h2></Reveal>
+          <div className="mt-8 grid max-w-3xl grid-cols-1 gap-5 [&>*]:min-w-0">
             {featuredProjects.map((project, i) => (
               <Reveal key={project.name} delay={i * 60} className="h-full">
               <article className="sx-card sx-card-hover flex h-full min-w-0 flex-col p-5 transition-transform duration-300 sm:p-7 sm:hover:-translate-y-1">
                 <div className="flex flex-col items-start gap-3 min-[420px]:flex-row min-[420px]:items-center min-[420px]:justify-between">
                   <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#2B3D5C] bg-[#0D1423] text-[#22D3EE]">
-                    {project.name === 'SHIELD-X'
-                      ? <ShieldCheck size={20} aria-hidden />
-                      : <Glasses size={20} aria-hidden />}
+                    <ShieldCheck size={20} aria-hidden />
                   </span>
                   <span className="min-w-0 text-xs font-medium tracking-wide break-words text-[#94A3B8] uppercase min-[420px]:text-right">
                     {project.category}

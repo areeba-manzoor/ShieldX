@@ -507,3 +507,45 @@ Not tested: physical devices, Safari/iOS, screen readers.
 - 37/37 tests, typecheck, production build pass. Screenshots:
   `../mobile-qa/public-menu-open-*.png`, `app-menu-open-390.png`,
   `team-contain-{360,390,768,1280}.png`.
+
+## 2026-12-19 — Landing cleanup, About restructure, footer, King Eyewear removal
+
+Per Muhammad Shaf's instruction (2026-12-19): King Eyewear Fashion removed
+entirely from Our Team (grep: zero occurrences in `src/`); the page now
+focuses exclusively on SHIELD-X and its team members, with the SHIELD-X
+team-collaboration card retained. Landing shortened to five sections
+(hero, what SHIELD-X does, four key capabilities, simple workflow, final
+CTA) — measured height before: 3375px @1280 / 6206px @390. Detailed
+content (problem, objectives, report structure, privacy approach,
+limitations/intended use, team identity) consolidated into About
+SHIELD-X, which is now the main information page; no duplicated
+paragraphs between Home and About. Footer expanded to a professional
+multi-column layout (brand + description, Navigation, Product, Legal,
+copyright © 2026 SHIELD-X Team, security disclaimer); no invented
+social/contact links. Not yet pushed — PR #1 branch update needs
+separate approval.
+
+## 2026-12-19 — Separate Features & How It Works pages, premium landing
+
+Per Muhammad Shaf's instruction (2026-12-19): Features (`#/features`) and
+How It Works (`#/how-it-works`) are now dedicated, lazy-loaded pages instead
+of landing-page sections. Features details all eight capabilities (what it
+does + developer value + icon visual panel, alternating layout, honest
+prototype-scope note); How It Works is a six-step visual timeline with
+You/Platform/Scanners/AI actor labels keeping the scanner-detects /
+AI-explains boundary explicit. Landing is a short premium page (hero with
+Get Started + Explore Features, value proposition, four capability
+highlights linking to Features, compact workflow preview linking to How It
+Works, final CTA) — measured height 2538 -> 2524px @1280 and 4966 -> 4692px
+@390 despite the larger footer. Public navigation is now Home | Features |
+How It Works | About SHIELD-X | Our Team, each its own route (scroll-to-
+section removed entirely, including footer Product links and auth header);
+desktop nav shows at lg+ (five links + brand + auth verified fitting at
+1024/1280), hamburger drawer below lg with the same five links. Verified in
+headless Chrome: direct load + refresh of both new routes, desktop and
+mobile nav click journeys across all five public pages with correct active
+indicators, CTA checks, landing/features/how/about/team x
+320/360/375/390/414/430/768/1280 = 40 combos with 0 overflow and 0 console
+errors (65 checks total, all pass); 37/37 tests, typecheck, production
+build pass. Screenshots: `../mobile-qa/{landing-premium,features,how-it-works}-{1280,390}.png`.
+Not yet pushed — PR #1 branch update needs separate approval.

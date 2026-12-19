@@ -99,13 +99,21 @@ performs real authentication, scanning or reporting.
 
 ## Screens & routes
 
-`#/` Landing · `#/about` About SHIELD-X · `#/team` Our Team · `#/terms` ·
+`#/` Landing · `#/features` Features · `#/how-it-works` How It Works ·
+`#/about` About SHIELD-X · `#/team` Our Team · `#/terms` ·
 `#/privacy` · `#/login` Sign in/up (Google/GitHub buttons interface-only) ·
 `#/dashboard` · `#/scans` My Scans/history ·
 `#/new-scan` · `#/scan/:id/progress` (9 stages) · `#/findings` (filters, sorting,
 pagination, selection) · `#/finding/:id` · `#/reports` · `#/report/:id` (print /
 Save as PDF) · `#/compare?a=&b=` scan comparison · `#/settings`.
-Public nav: About SHIELD-X | Our Team | Sign In (Terms/Privacy in footer).
+Public nav: Home | Features | How It Works | About SHIELD-X | Our Team
+(each its own route; Terms/Privacy in footer; hamburger drawer below lg).
+Home is a short premium landing page (hero, value proposition, capability
+highlights linking to Features, compact workflow preview linking to How It
+Works, final CTA). Features explains all eight capabilities in detail, How
+It Works is the full six-step workflow timeline, and About SHIELD-X carries
+the background, vision and objectives — no duplicated content between them.
+Our Team focuses exclusively on SHIELD-X and its team members.
 App nav: Dashboard | My Scans | New Scan | Findings | Reports | Settings.
 
 Scan comparison matches findings by rule + file + line across two **completed**
@@ -124,8 +132,10 @@ frontend/
     lib/ api.ts · sampleData.ts · authProviders.ts · router.ts
     content/ team.ts · legal.ts (temporary legal structure)
     assets/team/ actual team photographs from the reference document
-    components/ ui.tsx · Layout.tsx (shell) · shared.tsx (useAsync, ScanTable)
-    pages/ Landing About Team Legal(Terms/Privacy) Auth Dashboard NewScan
+    components/ ui.tsx · Layout.tsx (shell) · PublicLayout.tsx (public nav/footer)
+                public.tsx (shared public hero/CTA) · shared.tsx (useAsync, ScanTable)
+    pages/ Landing Features HowItWorks About Team Legal(Terms/Privacy) Auth
+           Dashboard NewScan
            ScanProgress Findings FindingDetail Report(+Reports) History
            Compare Settings
 ```

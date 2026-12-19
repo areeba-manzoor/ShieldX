@@ -99,7 +99,9 @@ export function Auth({ initialTab, onAuthenticated }: {
       <div className="sx-grid-bg pointer-events-none absolute inset-0" aria-hidden />
       <header className="relative mx-auto flex w-full max-w-7xl min-w-0 flex-wrap items-center gap-2 px-4 py-2.5 sm:gap-6 sm:px-6">
         <a href="#/" aria-label="SHIELD-X home" className="inline-flex min-h-11 items-center"><BrandLogo /></a>
-        <nav aria-label="Public" className="ml-4 hidden items-center gap-5 text-sm text-[#94A3B8] md:flex">
+        <nav aria-label="Public" className="ml-4 hidden items-center gap-5 text-sm text-[#94A3B8] lg:flex">
+          <a href="#/features" className="inline-flex min-h-11 items-center whitespace-nowrap transition duration-150 hover:text-white">Features</a>
+          <a href="#/how-it-works" className="inline-flex min-h-11 items-center whitespace-nowrap transition duration-150 hover:text-white">How It Works</a>
           <a href="#/about" className="inline-flex min-h-11 items-center whitespace-nowrap transition duration-150 hover:text-white">About SHIELD-X</a>
           <a href="#/team" className="inline-flex min-h-11 items-center whitespace-nowrap transition duration-150 hover:text-white">Our Team</a>
         </nav>

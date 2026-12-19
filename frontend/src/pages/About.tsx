@@ -1,6 +1,6 @@
 import {
-  ArrowRight, BookOpenCheck, FileSearch, FlaskConical, GitBranch, KeyRound, Lock,
-  PackageSearch, ScanSearch, ShieldCheck, Sparkles, Users,
+  ArrowRight, BookOpenCheck, CheckCircle2, FileSearch, FlaskConical, GitBranch, KeyRound, Lock,
+  PackageSearch, ScanSearch, ShieldCheck, Sparkles, Target, TriangleAlert, Users,
 } from 'lucide-react';
 import { LinkButton } from '../components/ui';
 import { Reveal } from '../components/motion';
@@ -88,6 +88,36 @@ export function About() {
         </div>
       </section>
 
+      <section className="mx-auto max-w-7xl px-4 pb-10 sm:px-6 sm:pb-14" aria-label="Problem and objectives">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2 [&>*]:min-w-0">
+          <article className="sx-card h-full min-w-0 p-5 sm:p-7">
+            <h2 className="flex items-center gap-2.5 text-xl font-bold">
+              <TriangleAlert size={20} className="text-[#22D3EE]" aria-hidden /> The problem we solve
+            </h2>
+            <p className="mt-3.5 leading-relaxed break-words text-[#94A3B8]">
+              AI coding tools let developers build applications faster than ever — but speed can
+              ship hardcoded secrets, weak authentication, injection flaws and vulnerable
+              dependencies straight to production. Traditional scanners often report these issues
+              in dense technical language that beginners cannot act on, so findings get ignored.
+              SHIELD-X exists to close that gap: find the weakness, prove it with evidence, and
+              explain the fix in language a developer can use the same day.
+            </p>
+          </article>
+          <article className="sx-card h-full min-w-0 p-5 sm:p-7">
+            <h2 className="flex items-center gap-2.5 text-xl font-bold">
+              <Target size={20} className="text-[#22D3EE]" aria-hidden /> Our objectives
+            </h2>
+            <ul className="mt-3.5 space-y-3 leading-relaxed break-words text-[#94A3B8]">
+              <li>Make pre-deployment security scanning simple enough for beginner and solo developers.</li>
+              <li>Keep detection evidence-based: real scanners and deterministic rules, never AI guesswork.</li>
+              <li>Turn every finding into understanding — impact, remediation and verification.</li>
+              <li>Report coverage and limitations honestly, including checks that were not performed.</li>
+              <li>Protect the code being scanned: authorized access only, isolation, redacted secrets.</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
       <section className="border-y border-[#1E2C44] bg-[#0D1423]/60" aria-label="Capabilities">
         <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14">
           <p className="text-xs font-bold tracking-[0.2em] text-[#22D3EE] uppercase">VibeGuard Capabilities</p>
@@ -128,6 +158,52 @@ export function About() {
         </ol>
       </section>
 
+      <section className="mx-auto max-w-7xl px-4 pb-10 sm:px-6 sm:pb-14" aria-label="Security report">
+        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-2 lg:gap-12 [&>*]:min-w-0">
+          <Reveal className="min-w-0">
+            <p className="text-xs font-bold tracking-[0.2em] text-[#22D3EE] uppercase">The Report</p>
+            <h2 className="sx-h1 mt-3 break-words">Security reports developers can actually act on</h2>
+            <ul className="mt-7 space-y-5">
+              {[
+                ['Developer-friendly insights', 'Severity, confidence, exact file and line — prioritized so the most dangerous issues come first.'],
+                ['Evidence-backed detection', 'Every finding links to scanner evidence with secrets redacted. No evidence, no claim.'],
+                ['Understandable remediation', 'Plain-language explanations, impact, secure-code examples, and how to verify each fix.'],
+                ['Honest coverage', 'Checks performed and checks not performed are both listed. No silent gaps.'],
+              ].map(([t, b]) => (
+                <li key={t} className="flex gap-3.5">
+                  <CheckCircle2 size={19} className="mt-0.5 shrink-0 text-emerald-400" aria-hidden />
+                  <span className="min-w-0 flex-1 break-words"><strong className="font-semibold">{t}.</strong>{' '}
+                    <span className="text-[#94A3B8]">{b}</span></span>
+                </li>
+              ))}
+            </ul>
+          </Reveal>
+          <Reveal delay={60} className="min-w-0">
+            <div className="sx-card min-w-0 overflow-hidden" aria-label="Security report structure">
+              <div className="border-b border-[#1E2C44] px-5 py-3.5">
+                <span className="flex items-center gap-2 text-sm font-semibold">
+                  <FileSearch size={16} className="text-[#22D3EE]" aria-hidden /> Security report structure
+                </span>
+              </div>
+              <dl className="space-y-4 px-4 py-5 text-sm sm:px-5">
+                {[
+                  ['Executive summary', 'What was scanned, what was found, what to fix first.'],
+                  ['Severity & category breakdown', 'Critical to informational, grouped by weakness type.'],
+                  ['Evidence & remediation', 'Redacted scanner evidence with step-by-step fixes.'],
+                  ['Checks performed — and not performed', 'Coverage limits stated plainly.'],
+                  ['Limitations', 'What a static scan cannot prove, in writing.'],
+                ].map(([t, b]) => (
+                  <div key={t} className="flex gap-3">
+                    <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-emerald-400" aria-hidden />
+                    <div className="min-w-0 flex-1"><dt className="font-medium break-words">{t}</dt><dd className="mt-0.5 break-words text-[#94A3B8]">{b}</dd></div>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
       <section className="border-y border-[#1E2C44] bg-[#0D1423]/60" aria-label="Research evidence">
         <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14">
           <p className="flex items-center gap-2 text-xs font-bold tracking-[0.2em] text-[#22D3EE] uppercase">
@@ -158,11 +234,11 @@ export function About() {
               <Lock size={20} className="text-[#22D3EE]" aria-hidden /> Security &amp; privacy approach
             </h2>
             <ul className="mt-4 space-y-3 leading-relaxed break-words text-[#94A3B8]">
-              <li>Only repositories you own or are explicitly authorized to scan.</li>
-              <li>Repository URLs are validated; credentials are never pasted into the URL field.</li>
-              <li>Cloning and scanning happen in isolated environments; your code is not executed.</li>
+              <li>Only repositories you own or are explicitly authorized to scan — you confirm this before any scan.</li>
+              <li>Repository URLs are strictly validated; personal access tokens are never pasted into the URL field, and private access uses secure authorization only.</li>
+              <li>Cloning and scanning happen in isolated environments; repository code is treated as untrusted and is not executed.</li>
               <li>Secrets are redacted from evidence, logs and AI requests.</li>
-              <li>AI receives only the minimal, redacted finding context needed to explain it.</li>
+              <li>AI data minimization: AI receives only the minimal, redacted finding context needed to explain it — not your whole codebase or credentials.</li>
             </ul>
           </article>
           <article className="sx-card h-full min-w-0 p-5 sm:p-7">
@@ -179,6 +255,36 @@ export function About() {
               SHIELD-X is a security-assistance platform. It does not guarantee that an application
               is completely secure, and its results are not a replacement for a professional
               security audit.
+            </p>
+          </article>
+        </div>
+
+        <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-2 [&>*]:min-w-0">
+          <article className="sx-card h-full min-w-0 p-5 sm:p-7">
+            <h2 className="flex items-center gap-2.5 text-xl font-bold">
+              <TriangleAlert size={20} className="text-[#22D3EE]" aria-hidden /> Limitations &amp; intended use
+            </h2>
+            <ul className="mt-4 space-y-3 leading-relaxed break-words text-[#94A3B8]">
+              <li>Static analysis finds known weakness patterns; it cannot prove an application has no vulnerabilities.</li>
+              <li>Coverage depends on the scanners selected for your project type — unsupported checks are reported as not performed, never silently skipped.</li>
+              <li>AI explanations are advisory guidance. Always review a suggested fix before applying it.</li>
+              <li>Intended use: pre-deployment review of repositories you own or are authorized to assess — not a substitute for penetration testing or a professional audit.</li>
+            </ul>
+          </article>
+          <article className="sx-card h-full min-w-0 p-5 sm:p-7">
+            <h2 className="flex items-center gap-2.5 text-xl font-bold">
+              <Users size={20} className="text-[#22D3EE]" aria-hidden /> A collaborative team project
+            </h2>
+            <p className="mt-4 leading-relaxed break-words text-[#94A3B8]">
+              SHIELD-X is built by a student team working together — Muhammad Shaf (Team Lead),
+              Areeba (Co-Leader), and team members Maryam Zahra, Insha, Abeeha Farrukh and Nadia —
+              combining software engineering, artificial intelligence and cybersecurity. It is a
+              team collaboration, not a solo product.
+            </p>
+            <p className="mt-5">
+              <LinkButton to="/team" variant="secondary" className="min-h-11 px-5 py-2.5">
+                <Users size={15} aria-hidden /> Meet the Team
+              </LinkButton>
             </p>
           </article>
         </div>

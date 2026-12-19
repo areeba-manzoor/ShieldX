@@ -2,25 +2,21 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowRight, LayoutDashboard, LogOut, Menu, X } from 'lucide-react';
 import type { AuthSession } from '../types';
-import { navigate } from '../lib/router';
 import { LinkButton } from './ui';
 import { BrandLogo } from './BrandLogo';
 
 /**
- * ONE public navigation for every public page (Landing, About, Our Team,
- * Terms, Privacy, public 404). It is mounted once by App.tsx around the
- * route content, so it never unmounts, duplicates or changes identity while
- * moving between public pages or while a lazy page chunk loads.
- *
- * Features / How It Works are landing-page sections: from another public
- * page they navigate home first, then scroll to the section (Landing reads
- * the sessionStorage flag on mount).
+ * ONE public navigation for every public page (Home, Features, How It
+ * Works, About, Our Team, Terms, Privacy, public 404). It is mounted once
+ * by App.tsx around the route content, so it never unmounts, duplicates or
+ * changes identity while moving between public pages or while a lazy page
+ * chunk loads. Every item is its own route — Features and How It Works are
+ * dedicated pages (#/features, #/how-it-works), never scroll-to-section.
  */
-const SECTION_LINKS = [
-  { id: 'features', label: 'Features' },
-  { id: 'how', label: 'How It Works' },
-];
 const PAGE_LINKS = [
+  { path: '/', label: 'Home' },
+  { path: '/features', label: 'Features' },
+  { path: '/how-it-works', label: 'How It Works' },
   { path: '/about', label: 'About SHIELD-X' },
   { path: '/team', label: 'Our Team' },
 ];
@@ -28,17 +24,6 @@ const LEGAL_LINKS = [
   { path: '/terms', label: 'Terms & Conditions' },
   { path: '/privacy', label: 'Privacy Policy' },
 ];
-
-export const SCROLL_TARGET_KEY = 'sx-scroll-target';
-
-function goToSection(id: string, current?: string) {
-  if (current === '/') {
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
-  } else {
-    try { sessionStorage.setItem(SCROLL_TARGET_KEY, id); } catch { /* private mode */ }
-    navigate('/');
-  }
-}
 
 export function PublicNav({ current, session, onLogout }: {
   current?: string;
@@ -109,20 +94,18 @@ export function PublicNav({ current, session, onLogout }: {
           className="inline-flex min-h-11 min-w-0 items-center">
           <BrandLogo />
         </a>
-        <nav aria-label="Public" className="ml-4 hidden items-center gap-5 text-sm text-[#94A3B8] md:flex">
-          {SECTION_LINKS.map((l) => (
-            <button key={l.id} type="button" className={navCls(false)}
-              onClick={() => goToSection(l.id, current)}>{l.label}</button>
-          ))}
+        {/* Five page links + brand + auth actions need lg width; below that
+            the hamburger drawer carries the same links. */}
+        <nav aria-label="Public" className="ml-2 hidden items-center gap-4 text-sm text-[#94A3B8] lg:flex xl:gap-5">
           {PAGE_LINKS.map((l) => (
             <a key={l.path} href={`#${l.path}`} aria-current={current === l.path ? 'page' : undefined}
               className={navCls(current === l.path)}>{l.label}</a>
           ))}
         </nav>
-        <div className="ml-auto hidden shrink-0 items-center gap-2.5 md:flex">{authActions}</div>
+        <div className="ml-auto hidden shrink-0 items-center gap-2.5 lg:flex">{authActions}</div>
         {/* Compact auth action stays visible on mobile so the bar never
             appears to lose its actions between pages. */}
-        <div className="ml-auto flex shrink-0 items-center gap-2 md:hidden">
+        <div className="ml-auto flex shrink-0 items-center gap-2 lg:hidden">
           {session ? (
             <LinkButton to="/dashboard" className="min-h-11 px-3.5 whitespace-nowrap">
               <LayoutDashboard size={15} aria-hidden /> Dashboard
@@ -145,7 +128,7 @@ export function PublicNav({ current, session, onLogout }: {
         68px-tall header (menu rendered but clipped/invisible). Portaling
         out makes fixed inset-0 mean the viewport again. */}
     {drawer && createPortal(
-        <div className="no-print fixed inset-0 z-[70] md:hidden">
+        <div className="no-print fixed inset-0 z-[70] lg:hidden">
           <div className="sx-fade-in absolute inset-0 bg-black/65" onClick={() => closeDrawer()} aria-hidden />
           <aside id="sx-public-mobile-nav" role="dialog" aria-modal="true" aria-label="Mobile navigation"
             className="sx-drawer-in-right absolute inset-y-0 right-0 flex w-[min(18rem,86vw)] max-w-full flex-col overflow-y-auto overscroll-contain border-l border-[#2B3D5C] bg-[#0D1423] shadow-2xl">
@@ -158,10 +141,6 @@ export function PublicNav({ current, session, onLogout }: {
               </button>
             </div>
             <nav aria-label="Public mobile" className="flex flex-col gap-1 px-3 py-3">
-              {SECTION_LINKS.map((l) => (
-                <button key={l.id} type="button" className={drawerCls(false)}
-                  onClick={() => { setDrawer(false); goToSection(l.id, current); }}>{l.label}</button>
-              ))}
               {PAGE_LINKS.map((l) => (
                 <a key={l.path} href={`#${l.path}`} onClick={() => setDrawer(false)}
                   aria-current={current === l.path ? 'page' : undefined}
@@ -205,24 +184,85 @@ export function PublicNav({ current, session, onLogout }: {
   );
 }
 
-export function PublicFooter({ session }: { session?: AuthSession | null }) {
+export function PublicFooter({ current, session }: { current?: string; session?: AuthSession | null }) {
+  const colTitle = 'text-xs font-bold tracking-[0.18em] text-[#F1F5F9] uppercase';
+  const linkCls = 'inline-flex min-h-11 items-center text-sm text-[#94A3B8] transition duration-150 hover:text-white';
+  const navLinks = [
+    ...PAGE_LINKS,
+    session ? { path: '/dashboard', label: 'Dashboard' } : { path: '/login', label: 'Sign In' },
+  ];
   return (
-    <footer className="no-print border-t border-[#1E2C44]">
-      <div className="mx-auto flex w-full max-w-7xl min-w-0 flex-col items-start gap-4 px-4 py-8 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-5 sm:px-6">
-        <BrandLogo />
-        <nav aria-label="Footer" className="flex min-w-0 flex-wrap gap-x-5 gap-y-1 text-sm text-[#94A3B8]">
-          {[...PAGE_LINKS, ...LEGAL_LINKS,
-            session ? { path: '/dashboard', label: 'Dashboard' } : { path: '/login', label: 'Sign In' },
-          ].map((l) => (
-            <a key={l.path} href={`#${l.path}`}
-              className="inline-flex min-h-11 items-center transition duration-150 hover:text-white">
-              {l.label}
-            </a>
-          ))}
+    <footer className="no-print border-t border-[#1E2C44] bg-[#0A1120]">
+      <div className="mx-auto grid w-full max-w-7xl min-w-0 grid-cols-1 gap-10 px-4 pt-12 pb-10 min-[560px]:grid-cols-2 sm:px-6 lg:grid-cols-[1.6fr_1fr_1fr_1fr] lg:gap-12 [&>*]:min-w-0">
+        {/* Brand */}
+        <div className="min-w-0">
+          <a href="#/" aria-label="SHIELD-X home" className="inline-flex min-h-11 items-center">
+            <BrandLogo size={48} />
+          </a>
+          <p className="mt-4 max-w-sm text-sm leading-relaxed break-words text-[#94A3B8]">
+            SHIELD-X is an AI-assisted application security platform. Its scanner, VibeGuard,
+            analyzes authorized Git repositories with evidence-based security scanning, and AI
+            explains findings with practical remediation guidance.
+          </p>
+          <p className="mt-4 text-sm font-medium text-[#22D3EE]">Scan · Understand · Secure</p>
+        </div>
+        {/* Navigation */}
+        <nav aria-label="Footer navigation" className="min-w-0">
+          <h2 className={colTitle}>Navigation</h2>
+          <ul className="mt-3 flex flex-col items-start">
+            {navLinks.map((l) => (
+              <li key={l.path}>
+                <a href={`#${l.path}`} aria-current={current === l.path ? 'page' : undefined} className={linkCls}>
+                  {l.label}
+                </a>
+              </li>
+            ))}
+          </ul>
         </nav>
-        <p className="w-full text-xs leading-relaxed break-words text-[#5B6B85] sm:w-auto">
-          Scanners detect; AI explains. SHIELD-X does not guarantee complete security.
-        </p>
+        {/* Product */}
+        <nav aria-label="Footer product" className="min-w-0">
+          <h2 className={colTitle}>Product</h2>
+          <ul className="mt-3 flex flex-col items-start">
+            {[
+              { path: '/features', label: 'Features' },
+              { path: '/how-it-works', label: 'How It Works' },
+            ].map((l) => (
+              <li key={l.path}>
+                <a href={`#${l.path}`} aria-current={current === l.path ? 'page' : undefined} className={linkCls}>
+                  {l.label}
+                </a>
+              </li>
+            ))}
+            <li><a href="#/about" className={linkCls}>About VibeGuard</a></li>
+            <li>
+              <a href={session ? '#/dashboard' : '#/login?tab=register'} className={linkCls}>
+                {session ? 'Open Dashboard' : 'Get Started'}
+              </a>
+            </li>
+          </ul>
+        </nav>
+        {/* Legal */}
+        <nav aria-label="Footer legal" className="min-w-0">
+          <h2 className={colTitle}>Legal</h2>
+          <ul className="mt-3 flex flex-col items-start">
+            {LEGAL_LINKS.map((l) => (
+              <li key={l.path}>
+                <a href={`#${l.path}`} aria-current={current === l.path ? 'page' : undefined} className={linkCls}>
+                  {l.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+      <div className="border-t border-[#1E2C44]">
+        <div className="mx-auto flex w-full max-w-7xl min-w-0 flex-col gap-2 px-4 py-5 text-xs leading-relaxed text-[#5B6B85] sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-6 sm:px-6">
+          <p className="break-words">© 2026 SHIELD-X Team. All rights reserved.</p>
+          <p className="max-w-xl break-words">
+            Scanners detect; AI explains. SHIELD-X is a security-assistance platform and does
+            not guarantee that an application is completely secure.
+          </p>
+        </div>
       </div>
     </footer>
   );
@@ -240,7 +280,7 @@ export function PublicLayout({ current, session, onLogout, children }: {
       {/* overflow-x-clip is a safety net only; the root fix is min-w-0 on
           grid/flex children (index.css) + contained scrollers (ui.tsx). */}
       <main className="w-full min-w-0 flex-1 overflow-x-clip">{children}</main>
-      <PublicFooter session={session} />
+      <PublicFooter current={current} session={session} />
     </div>
   );
 }

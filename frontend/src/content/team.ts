@@ -88,10 +88,9 @@ export const teamMembers: TeamMember[] = [
 ];
 
 /**
- * Featured products & projects shown on Our Team.
- * SHIELD-X is a team collaboration (not a solo product). King Eyewear
- * Fashion details are intentionally minimal until official information,
- * imagery and a link are supplied — nothing here is invented.
+ * The project shown on Our Team. SHIELD-X is a team collaboration
+ * (not a solo product); the page focuses exclusively on SHIELD-X and
+ * its team members.
  */
 export interface FeaturedProject {
   name: string;
@@ -112,12 +111,5 @@ export const featuredProjects: FeaturedProject[] = [
       'Team collaboration — Muhammad Shaf (Team Lead), Areeba (Co-Leader), with Maryam Zahra, Insha, Abeeha Farrukh and Nadia.',
     status: 'Hackathon prototype in active development.',
     link: { label: 'About SHIELD-X', href: '#/about' },
-  },
-  {
-    name: 'King Eyewear Fashion',
-    category: 'Fashion · Eyewear',
-    description:
-      'Eyewear fashion product/project by Muhammad Shaf (ST-SOLUTIONS).',
-    // Link and imagery to be added when supplied.
   },
 ];

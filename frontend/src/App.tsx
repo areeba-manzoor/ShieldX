@@ -20,6 +20,8 @@ const FindingDetail = lazy(() => import('./pages/FindingDetail').then((m) => ({ 
 const Reports = lazy(() => import('./pages/Report').then((m) => ({ default: m.Reports })));
 const Report = lazy(() => import('./pages/Report').then((m) => ({ default: m.Report })));
 const Settings = lazy(() => import('./pages/Settings').then((m) => ({ default: m.Settings })));
+const Features = lazy(() => import('./pages/Features').then((m) => ({ default: m.Features })));
+const HowItWorks = lazy(() => import('./pages/HowItWorks').then((m) => ({ default: m.HowItWorks })));
 const About = lazy(() => import('./pages/About').then((m) => ({ default: m.About })));
 const Team = lazy(() => import('./pages/Team').then((m) => ({ default: m.Team })));
 const Terms = lazy(() => import('./pages/Legal').then((m) => ({ default: m.Terms })));
@@ -91,6 +93,8 @@ function Shell() {
     </PublicLayout>
   );
   if (!head && route.segments.length === 0) return publicPage('/', <Landing />);
+  if (head === 'features' && !param) return publicPage('/features', <Features />);
+  if (head === 'how-it-works' && !param) return publicPage('/how-it-works', <HowItWorks />);
   if (head === 'about' && !param) return publicPage('/about', <About />);
   if (head === 'team' && !param) return publicPage('/team', <Team />);
   if (head === 'terms' && !param) return publicPage('/terms', <Terms />);
