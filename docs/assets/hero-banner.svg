@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-label="SHIELD-X — Scan, Understand, Secure">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#080D18"/><stop offset=".55" stop-color="#0D1B33"/><stop offset="1" stop-color="#081426"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#3B82F6"/><stop offset="1" stop-color="#22D3EE"/>
+    </linearGradient>
+    <linearGradient id="scan" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#22D3EE" stop-opacity="0"/>
+      <stop offset=".5" stop-color="#22D3EE" stop-opacity=".85"/>
+      <stop offset="1" stop-color="#22D3EE" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="grid" width="44" height="44" patternUnits="userSpaceOnUse">
+      <path d="M44 0H0v44" fill="none" stroke="#1E3A5F" stroke-width="1" opacity=".45"/>
+    </pattern>
+    <clipPath id="shieldClip">
+      <path d="M180 52 L268 84 V168 C268 232 230 278 180 306 C130 278 92 232 92 168 V84 Z"/>
+    </clipPath>
+  </defs>
+  <rect width="1200" height="360" fill="url(#bg)"/>
+  <rect width="1200" height="360" fill="url(#grid)"/>
+  <circle cx="180" cy="180" r="150" fill="none" stroke="#22D3EE" stroke-width="1.5" opacity=".35">
+    <animate attributeName="r" values="128;158;128" dur="5s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values=".45;.12;.45" dur="5s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="180" cy="180" r="112" fill="none" stroke="#3B82F6" stroke-width="1.5" opacity=".5">
+    <animate attributeName="r" values="104;120;104" dur="5s" begin="-2.5s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values=".55;.2;.55" dur="5s" begin="-2.5s" repeatCount="indefinite"/>
+  </circle>
+  <g clip-path="url(#shieldClip)">
+    <rect x="92" y="52" width="176" height="254" fill="#0D1B33"/>
+    <rect x="92" y="40" width="176" height="46" fill="url(#scan)">
+      <animate attributeName="y" values="30;300;30" dur="4.2s" repeatCount="indefinite"/>
+    </rect>
+    <g stroke="#22D3EE" stroke-width="2.4" fill="none" opacity=".75" stroke-linecap="round">
+      <path d="M126 250 V176 h22"/><circle cx="126" cy="258" r="4" fill="#22D3EE" stroke="none"/>
+      <path d="M234 250 V176 h-22"/><circle cx="234" cy="258" r="4" fill="#22D3EE" stroke="none"/>
+      <path d="M146 268 V206"/><path d="M214 268 V206"/>
+    </g>
+  </g>
+  <path d="M180 52 L268 84 V168 C268 232 230 278 180 306 C130 278 92 232 92 168 V84 Z" fill="none" stroke="url(#accent)" stroke-width="5" stroke-linejoin="round"/>
+  <g transform="translate(180 168)">
+    <rect x="-30" y="-6" width="60" height="48" rx="9" fill="#E8F2FF"/>
+    <path d="M-17 -6 v-13 a17 17 0 0 1 34 0 v13" fill="none" stroke="#E8F2FF" stroke-width="8"/>
+    <circle cx="0" cy="13" r="7" fill="#0D1B33"/><rect x="-3" y="16" width="6" height="13" rx="3" fill="#0D1B33"/>
+  </g>
+  <text x="360" y="148" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="84" font-weight="800" letter-spacing="2" fill="#F1F5F9">SHIELD<tspan fill="#22D3EE">-X</tspan></text>
+  <text x="364" y="198" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="27" font-weight="600" letter-spacing="7" fill="#7DD3FC">SCAN · UNDERSTAND · SECURE</text>
+  <text x="364" y="248" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="24" fill="#A9BED6">AI-assisted application security — real scanners detect,</text>
+  <text x="364" y="282" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="24" fill="#A9BED6">AI explains findings and remediation.</text>
+  <rect x="364" y="306" width="0" height="4" rx="2" fill="url(#accent)">
+    <animate attributeName="width" values="0;470;470" keyTimes="0;.45;1" dur="4.2s" repeatCount="indefinite"/>
+  </rect>
+</svg>
