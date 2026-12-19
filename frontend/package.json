@@ -19,8 +19,8 @@
   "name": "shieldx-frontend",
   "private": true,
   "scripts": {
-    "build": "tsc -b && vite build",
-    "dev": "vite",
+    "build": "node init && tsc -b && vite build",
+    "dev": "node init && vite",
     "preview": "vite preview",
     "typecheck": "tsc -b --noEmit",
     "test": "vitest run"
