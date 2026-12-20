@@ -1,17 +1,16 @@
-import { AlertTriangle, ArrowRight, CheckCircle2, FileBarChart2, RefreshCw } from 'lucide-react';
+import {
+  AlertTriangle, ArrowRight, CheckCircle2, FileBarChart2, LoaderCircle, RefreshCw,
+} from 'lucide-react';
 import { getScanDetails } from '../lib/api';
 import { formatDate } from '../lib/router';
 import {
-  Button, Card, CardHeader, EmptyState, ErrorState, LinkButton, PageHeading, PageSkeleton,
-  ScannerStatusBadge, StatusPill, useToast,
+  Button, Card, EmptyState, ErrorState, LinkButton, PageHeading, PageSkeleton,
+  StatusPill, useToast,
 } from '../components/ui';
 import { useAsync } from '../components/shared';
-
-const SCANNER_LABELS: Record<string, string> = {
-  semgrep: 'Semgrep',
-  gitleaks: 'Gitleaks',
-  'npm-audit': 'npm audit',
-};
+import {
+  ConfirmedWorkflow, ScannerOutcomeCards, formatElapsed,
+} from '../components/ScanExperience';
 
 export function ScanProgress({ scanId }: { scanId: string }) {
   const toast = useToast();
@@ -31,100 +30,119 @@ export function ScanProgress({ scanId }: { scanId: string }) {
 
   const explainRescanUnavailable = () =>
     toast('info', 'Re-scan is unavailable because the backend does not expose a re-scan endpoint.');
-  const failed = scan.scan_status === 'Failed';
+  const status = scan.scan_status;
+  const failed = status === 'Failed';
+  const partial = status === 'Partial';
+  const completed = status === 'Completed';
+  const running = status === 'Running' || status === 'Pending';
   const hasReport = details.reports.length > 0;
+  const scanners = details.reports[0]?.scanners ?? [];
+  const durationMs = scan.started_at && scan.completed_at
+    ? +new Date(scan.completed_at) - +new Date(scan.started_at)
+    : null;
+
+  const hero = completed
+    ? { icon: <CheckCircle2 size={34} aria-hidden />, tone: 'bg-emerald-500/10 text-emerald-300 ring-emerald-500/35',
+        title: 'Assessment Completed',
+        body: 'The backend confirmed this scan completed. Scanner outcomes below are the actual stored results.' }
+    : partial
+      ? { icon: <AlertTriangle size={34} aria-hidden />, tone: 'bg-amber-500/10 text-amber-300 ring-amber-500/35',
+          title: 'Partial Assessment',
+          body: 'Some scanners completed and others did not. Findings from completed scanners are preserved; this is not a fully successful scan.' }
+      : failed
+        ? { icon: <AlertTriangle size={34} aria-hidden />, tone: 'bg-red-500/10 text-red-300 ring-red-500/35',
+            title: 'Assessment Failed',
+            body: 'The backend recorded this scan as failed. Scanner-specific outcomes, when saved, are listed below.' }
+        : { icon: <LoaderCircle size={36} className="animate-spin [animation-duration:1.6s]" aria-hidden />,
+            tone: 'bg-cyan-500/10 text-[#22D3EE] ring-cyan-500/30',
+            title: 'Analyzing Repository',
+            body: 'The backend currently reports this scan as running. Refresh this page or check scan history for its latest stored state.' };
 
   return (
     <div className="min-w-0 mx-auto max-w-4xl">
-      <PageHeading title="Scan Results"
+      <PageHeading title="Security Assessment"
         subtitle="Scanning runs synchronously. The backend returns final results, not live pipeline progress."
-        action={<StatusPill status={scan.scan_status} />} />
+        action={<StatusPill status={status} />} />
 
-      <Card className="mb-6 min-w-0 overflow-hidden p-4 sm:p-6">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="min-w-0 flex-1">
-            <h2 className="text-lg font-bold break-words">{scan.project_name}</h2>
-            <p className="mt-1 font-mono text-[13px] break-all text-[#94A3B8]">{scan.repository_url}</p>
-            <dl className="mt-4 grid grid-cols-1 gap-x-8 gap-y-3 text-sm min-[420px]:grid-cols-2 sm:grid-cols-4 [&>*]:min-w-0">
-              <div><dt className="sx-meta">Branch</dt><dd className="font-medium break-all">{scan.branch ?? 'Default branch (name unavailable)'}</dd></div>
-              <div><dt className="sx-meta">Started</dt><dd className="font-medium break-words">{formatDate(scan.started_at)}</dd></div>
-              <div><dt className="sx-meta">Scan ID</dt><dd className="font-mono text-xs break-all">{scan.scan_project_id}</dd></div>
-              <div><dt className="sx-meta">Findings</dt><dd className="font-medium">{scan.total_findings}</dd></div>
-            </dl>
+      <section className="min-w-0 rounded-[24px] border border-[#1E2C44] bg-[#0B1322] p-4 shadow-[0_24px_48px_-16px_rgba(0,0,0,.6)] min-[420px]:p-6 sm:p-8">
+        <div className="flex flex-col items-center text-center">
+          <div className={`flex h-[76px] w-[76px] items-center justify-center rounded-[22px] ring-1 ${hero.tone}`}>
+            {hero.icon}
+          </div>
+          <h2 className="mt-5 text-[28px] leading-tight font-extrabold tracking-tight break-words min-[420px]:text-4xl">
+            {hero.title}
+          </h2>
+          <p className="mt-2.5 max-w-lg text-[15px] leading-relaxed break-words text-[#94A3B8]" role="status">
+            {hero.body}
+          </p>
+          <p className="mt-4 max-w-full min-w-0">
+            <span className="block text-lg font-bold break-words">{scan.project_name}</span>
+            <span className="mt-0.5 block font-mono text-xs break-all text-[#5B6B85]">{scan.repository_url}</span>
+          </p>
+        </div>
+
+        <dl className="mt-7 grid grid-cols-2 gap-3 text-sm lg:grid-cols-4 [&>*]:min-w-0">
+          {[
+            ['Branch', scan.branch ?? 'Default branch (name unavailable)'],
+            ['Started', formatDate(scan.started_at)],
+            ['Duration', durationMs != null && durationMs >= 0 ? formatElapsed(durationMs) : 'Not recorded'],
+            ['Findings', String(scan.total_findings)],
+          ].map(([label, value]) => (
+            <div key={label} className="min-w-0 rounded-2xl border border-[#1E2C44] bg-[#0D1423] px-4 py-3.5">
+              <dt className="sx-meta">{label}</dt>
+              <dd className="mt-1 font-semibold break-words">{value}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className="mt-3 text-center font-mono text-[11px] break-all text-[#5B6B85]">
+          Scan ID: {scan.scan_project_id}
+        </p>
+
+        <div className="mt-7 min-w-0 rounded-[20px] border border-[#1E2C44] bg-[#0D1423] p-3 min-[420px]:p-4 sm:p-5">
+          <p className="px-1 pb-1 text-[11px] font-bold tracking-[0.18em] text-[#5B6B85] uppercase">
+            {running ? 'Processing steps (not yet confirmed)' : 'Confirmed workflow'}
+          </p>
+          <ConfirmedWorkflow state={completed ? 'completed' : partial ? 'partial' : failed ? 'failed' : 'running'} />
+          {partial && (
+            <p className="px-1 pt-2 text-[13px] leading-relaxed break-words text-amber-200/90">
+              The final step is not marked complete because at least one scanner did not
+              complete. Review the scanner outcomes below before relying on this report.
+            </p>
+          )}
+        </div>
+
+        <div className="mt-7">
+          <h3 className="sx-h2">Scanner outcomes</h3>
+          <p className="mt-1 text-sm break-words text-[#94A3B8]">
+            Actual statuses reported by the backend for this scan.
+          </p>
+          <div className="mt-4">
+            <ScannerOutcomeCards scanners={scanners} />
           </div>
         </div>
-      </Card>
 
-      {failed && (
-        <Card className="mb-6 min-w-0 border-red-500/40 p-4 sm:p-6">
-          <div className="flex min-w-0 items-start gap-3.5">
-            <AlertTriangle size={24} className="mt-0.5 shrink-0 text-red-400" aria-hidden />
-            <div>
-              <h2 className="sx-h2">Scan failed</h2>
-              <p className="mt-2 text-sm leading-relaxed text-[#CBD5E1]">
-                The backend recorded this scan as failed. Scanner-specific outcomes, when saved, are listed below.
-              </p>
-              <div className="mt-5 flex flex-col gap-2.5 min-[430px]:flex-row min-[430px]:flex-wrap">
-                <Button variant="secondary" className="min-h-11 w-full sm:w-auto"
-                  onClick={explainRescanUnavailable}>
-                  <RefreshCw size={15} aria-hidden /> Re-scan unavailable
-                </Button>
-                {hasReport && (
-                  <LinkButton to={`/report/${scan.scan_project_id}`} variant="secondary" className="min-h-11 w-full sm:w-auto">
-                    <FileBarChart2 size={15} aria-hidden /> View saved report
-                  </LinkButton>
-                )}
-              </div>
-            </div>
-          </div>
-        </Card>
-      )}
-
-      <Card className="min-w-0 overflow-hidden">
-        <CardHeader title="Scanner activity"
-          subtitle="Results reported by the backend. No intermediate progress is exposed." />
-        {details.reports[0]?.scanners?.length ? (
-          <ul className="divide-y divide-[#16223A] text-sm">
-            {details.reports[0].scanners.map((scanner, index) => (
-              <li key={`${scanner.scanner}-${index}`}
-                className="flex min-w-0 flex-col gap-1 px-4 py-3.5 min-[480px]:flex-row min-[480px]:items-start min-[480px]:justify-between min-[480px]:gap-3 sm:px-6">
-                <span className="min-w-0 flex-1">
-                  <strong className="font-medium">{SCANNER_LABELS[scanner.scanner] ?? scanner.scanner}</strong>
-                  {scanner.error && <span className="mt-1 block break-words text-[13px] text-[#94A3B8]">{scanner.error}</span>}
-                </span>
-                <ScannerStatusBadge status={scanner.status} />
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="px-4 py-4 text-sm text-[#94A3B8] sm:px-6">
-            Scanner-level details are not available for this scan record.
-          </p>
-        )}
-      </Card>
-
-      {(scan.scan_status === 'Completed' || scan.scan_status === 'Partial') && (
-        <div className="mt-6 flex flex-col gap-2.5 min-[430px]:flex-row min-[430px]:flex-wrap">
-          <LinkButton className="min-h-11 w-full min-[430px]:w-auto" to={`/findings?scan=${scan.scan_project_id}`}>
-            Review {scan.total_findings} findings <ArrowRight size={15} aria-hidden />
-          </LinkButton>
-          {hasReport && (
-            <LinkButton to={`/report/${scan.scan_project_id}`} variant="secondary" className="min-h-11 w-full min-[430px]:w-auto">
-              <FileBarChart2 size={15} aria-hidden /> View report
+        <div className="mt-8 flex flex-col gap-2.5 min-[430px]:flex-row min-[430px]:flex-wrap min-[430px]:justify-center">
+          {(completed || partial) && (
+            <LinkButton className="min-h-12 w-full min-[430px]:w-auto" to={`/findings?scan=${scan.scan_project_id}`}>
+              Review {scan.total_findings} findings <ArrowRight size={15} aria-hidden />
             </LinkButton>
           )}
-          <Button variant="secondary" className="min-h-11 w-full min-[430px]:w-auto"
+          {hasReport && (
+            <LinkButton to={`/report/${scan.scan_project_id}`}
+              variant={completed || partial ? 'secondary' : 'primary'}
+              className="min-h-12 w-full min-[430px]:w-auto">
+              <FileBarChart2 size={15} aria-hidden /> {failed ? 'View saved report' : 'View report'}
+            </LinkButton>
+          )}
+          <Button variant="secondary" className="min-h-12 w-full min-[430px]:w-auto"
             onClick={explainRescanUnavailable}>
             <RefreshCw size={15} aria-hidden /> Re-scan unavailable
           </Button>
+          <LinkButton to="/dashboard" variant="ghost" className="min-h-12 w-full min-[430px]:w-auto">
+            Back to Dashboard
+          </LinkButton>
         </div>
-      )}
-      {scan.scan_status === 'Running' && (
-        <p role="status" className="mt-5 flex items-start gap-2.5 rounded-xl border border-cyan-500/30 bg-cyan-500/8 px-4 py-3 text-sm text-cyan-100">
-          <CheckCircle2 size={16} className="mt-0.5 shrink-0" aria-hidden />
-          The backend currently reports this scan as running. Refresh this page or check scan history for its latest stored state.
-        </p>
-      )}
+      </section>
     </div>
   );
 }
