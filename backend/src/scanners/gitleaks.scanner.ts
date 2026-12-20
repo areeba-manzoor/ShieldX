@@ -26,15 +26,13 @@ function executeGitleaks(
     const child = spawn(
       "gitleaks",
       [
-        "detect",
-        "--source",
-        repositoryPath,
-        "--no-git",
+        "dir",
         "--no-banner",
         "--report-format",
         "json",
         "--report-path",
         "-",
+        repositoryPath,
       ],
       {
         shell: false,

@@ -52,7 +52,7 @@ function executeSemgrep(
 ): Promise<SemgrepOutput> {
   return new Promise((resolve, reject) => {
     const child = spawn(
-      "C:\\Users\\chaud\\AppData\\Roaming\\Python\\Python314\\Scripts\\pysemgrep.exe",
+      process.env.SEMGREP_BIN || "semgrep",
       [
         "scan",
         "--config",

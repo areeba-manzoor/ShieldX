@@ -96,10 +96,16 @@ export async function runNpmAuditScanner(
     }
 
     const child = spawn(
-      "cmd.exe",
-      ["/d", "/s", "/c", "npm audit --json --package-lock-only --ignore-scripts"],
+      "npm",
+      [
+        "audit",
+        "--json",
+        "--package-lock-only",
+        "--ignore-scripts",
+      ],
       {
         cwd: input.repositoryPath,
+        shell: process.platform === "win32",
         windowsHide: true,
         env: {
           ...process.env,

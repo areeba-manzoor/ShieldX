@@ -255,6 +255,7 @@ export async function downloadRepository(
  * Downloads and extracts a public GitHub repository.
  * Returns the extracted folder and temporary directory.
  */
+
 export async function prepareRepository(
   owner: string,
   repo: string,
@@ -267,12 +268,14 @@ export async function prepareRepository(
 
   try {
     // Create a unique temporary directory.
-    tempDirectory = await mkdtemp(
+    const createdTempDirectory = await mkdtemp(
       join(tmpdir(), "shieldx-"),
     );
 
+    tempDirectory = createdTempDirectory;
+
     // Create separate folders for the archive and source code.
-    const repositoryPath = join(tempDirectory, "source");
+    const repositoryPath = join(createdTempDirectory, "source");
 
     await mkdir(repositoryPath, { recursive: true });
 
@@ -284,15 +287,13 @@ export async function prepareRepository(
     );
 
     const archivePath = join(
-      tempDirectory,
+      createdTempDirectory,
       archive.filename,
     );
 
     await writeFile(archivePath, archive.buffer);
 
-    // Extract the archive.
-    // strip: 1 removes GitHub's automatically generated
-    // top-level directory.
+    // Extract the archive and remove GitHub's top-level directory.
     await tar.x({
       file: archivePath,
       cwd: repositoryPath,
@@ -302,10 +303,10 @@ export async function prepareRepository(
 
     return {
       repositoryPath,
-      tempDirectory,
+      tempDirectory: createdTempDirectory,
     };
   } catch (error) {
-    // Remove temporary files if extraction or downloading fails.
+    // Remove temporary files if preparation fails.
     if (tempDirectory) {
       await rm(tempDirectory, {
         recursive: true,
@@ -322,6 +323,7 @@ export async function prepareRepository(
     );
   }
 }
+
 
 /**
  * Deletes the temporary repository directory.
