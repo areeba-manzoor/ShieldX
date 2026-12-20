@@ -1,5 +1,5 @@
-import { useMemo } from 'react';
-import { AlertTriangle, CheckCircle2, FileBarChart2, History, Printer, XCircle } from 'lucide-react';
+import { useMemo, useRef, useState } from 'react';
+import { AlertTriangle, CheckCircle2, Download, FileBarChart2, History, LoaderCircle, Printer, XCircle } from 'lucide-react';
 import { SEVERITIES } from '../types';
 import { DATA_MODE, getProjects, getReport, getScan, getScanFindings } from '../lib/api';
 import { severityCounts } from '../lib/logic';
@@ -7,11 +7,16 @@ import { formatDate } from '../lib/router';
 import { useAsync } from '../components/shared';
 import {
   Button, Card, CardHeader, EmptyState, ErrorState, LinkButton,
-  PageHeading, PageSkeleton, ScannerStatusBadge, SeverityBadge, StatusPill, severityDot,
+  PageHeading, PageSkeleton, SeverityBadge, StatusPill, severityDot, useToast,
 } from '../components/ui';
+import { ScannerOutcomeCards, scannerLabel } from '../components/ScanExperience';
+import { downloadReportPdf } from '../lib/reportPdf';
 import { BrandLogo } from '../components/BrandLogo';
 
 export function Report({ scanId }: { scanId: string }) {
+  const toast = useToast();
+  const [pdfBusy, setPdfBusy] = useState(false);
+  const pdfGuard = useRef(false);
   const scanQ = useAsync(() => getScan(scanId), [scanId]);
   const reportQ = useAsync(() => getReport(scanId), [scanId]);
   const findingsQ = useAsync(() => getScanFindings(scanId), [scanId]);
@@ -39,15 +44,36 @@ export function Report({ scanId }: { scanId: string }) {
   const total = Math.max(1, findings.length);
   const scannerResults = report.scanners ?? [];
 
+  const downloadPdf = async () => {
+    if (pdfGuard.current) return;
+    pdfGuard.current = true;
+    setPdfBusy(true);
+    try {
+      const filename = await downloadReportPdf({ scan, report, findings });
+      toast('success', `PDF report downloaded: ${filename}`);
+    } catch {
+      toast('error', 'PDF generation failed. You can still use Print / Save as PDF.');
+    } finally {
+      pdfGuard.current = false;
+      setPdfBusy(false);
+    }
+  };
+
   return (
     <div className="min-w-0 print-area mx-auto max-w-5xl">
       <div className="no-print">
-        <PageHeading title="Security Report"
-          subtitle="Structured report for this scan run. Print or save as PDF using your browser print dialog."
+        <PageHeading title="Security Assessment Report"
+          subtitle="Professional report for this scan run, generated from the stored scanner results."
           action={
             <div className="flex w-full flex-col gap-2.5 min-[430px]:w-auto min-[430px]:flex-row min-[430px]:flex-wrap">
-              <LinkButton to="/reports" variant="secondary" className="min-h-11 w-full min-[430px]:w-auto"><History size={15} aria-hidden /> Report history</LinkButton>
-              <Button className="min-h-11 w-full min-[430px]:w-auto" onClick={() => window.print()}><Printer size={15} aria-hidden /> Print / Save as PDF</Button>
+              <Button className="min-h-12 w-full min-[430px]:w-auto" disabled={pdfBusy}
+                aria-busy={pdfBusy} onClick={() => void downloadPdf()}>
+                {pdfBusy
+                  ? <><LoaderCircle size={15} className="animate-spin" aria-hidden /> Generating PDF…</>
+                  : <><Download size={15} aria-hidden /> Download PDF Report</>}
+              </Button>
+              <Button variant="secondary" className="min-h-12 w-full min-[430px]:w-auto" onClick={() => window.print()}><Printer size={15} aria-hidden /> Print / Save as PDF</Button>
+              <LinkButton to="/reports" variant="ghost" className="min-h-12 w-full min-[430px]:w-auto"><History size={15} aria-hidden /> Report history</LinkButton>
             </div>
           } />
       </div>
@@ -56,8 +82,8 @@ export function Report({ scanId }: { scanId: string }) {
         <div className="flex min-w-0 flex-col gap-4 border-b border-[#1E2C44] pb-6 min-[480px]:flex-row min-[480px]:flex-wrap min-[480px]:items-start min-[480px]:justify-between">
           <BrandLogo />
           <div className="min-w-0 min-[480px]:text-right">
-            <p className="flex items-center gap-2 font-semibold break-words min-[480px]:justify-end">ShieldX Security Report</p>
-            <p className="mt-1 text-xs break-words text-[#94A3B8]">Generated {formatDate(report.generated_at)} · {report.report_format}</p>
+            <p className="text-lg font-extrabold tracking-tight break-words">Security Assessment Report</p>
+            <p className="mt-1 text-xs break-words text-[#94A3B8]">Report generated {formatDate(report.generated_at)} · {report.report_format}</p>
           </div>
         </div>
 
@@ -69,6 +95,31 @@ export function Report({ scanId }: { scanId: string }) {
           <div><dt className="sx-meta">Scan date</dt><dd className="mt-0.5 font-medium">{formatDate(scan.started_at)}</dd></div>
           <div><dt className="sx-meta">Scan status</dt><dd className="mt-1"><StatusPill status={scan.scan_status} /></dd></div>
         </dl>
+
+        {scan.scan_status === 'Partial' && (
+          <p role="status" className="mb-6 flex min-w-0 items-start gap-2.5 rounded-xl border border-amber-500/40 bg-amber-500/[0.08] px-4 py-3 text-sm leading-relaxed break-words text-amber-100">
+            <AlertTriangle size={17} className="mt-0.5 shrink-0 text-amber-300" aria-hidden />
+            <span className="min-w-0 flex-1"><strong>Partial assessment.</strong> One or more scanners did not
+            complete, so this report is not a fully successful scan. Findings from completed
+            scanners are preserved below.</span>
+          </p>
+        )}
+
+        <section aria-label="Security overview" className="border-t border-[#1E2C44] py-6">
+          <h2 className="sx-h2">Security overview</h2>
+          <div className="mt-4 grid grid-cols-2 gap-3 min-[560px]:grid-cols-3 lg:grid-cols-6 [&>*]:min-w-0">
+            <div className="min-w-0 rounded-2xl border border-[#2B3D5C] bg-[#17243A] px-4 py-4 text-center">
+              <p className="text-3xl font-extrabold tabular-nums">{findings.length}</p>
+              <p className="mt-1 text-[11px] font-bold tracking-[0.14em] text-[#94A3B8] uppercase">Total findings</p>
+            </div>
+            {SEVERITIES.map((sev) => (
+              <div key={sev} className="min-w-0 rounded-2xl border border-[#1E2C44] bg-[#0D1423] px-4 py-4 text-center">
+                <p className="text-3xl font-extrabold tabular-nums" style={{ color: severityDot[sev] }}>{counts[sev]}</p>
+                <p className="mt-1 text-[11px] font-bold tracking-[0.14em] break-words text-[#94A3B8] uppercase">{sev}</p>
+              </div>
+            ))}
+          </div>
+        </section>
 
         <section className="border-t border-[#1E2C44] py-6">
           <h2 className="sx-h2">Executive summary</h2>
@@ -141,6 +192,7 @@ export function Report({ scanId }: { scanId: string }) {
                             <a href={`#/finding/${x.finding_id}`} className="break-words transition hover:text-[#22D3EE]">{x.title}</a>
                           </h4>
                           <p className="mt-1 font-mono text-xs break-all text-[#94A3B8]">
+                            {x.scanner ? `${scannerLabel(x.scanner)} · ` : ''}
                             {x.rule_id || 'Rule ID not provided'} · {x.file_path || 'Location not recorded'}
                             {x.line_number != null ? `:${x.line_number}` : ''}
                           </p>
@@ -182,37 +234,35 @@ export function Report({ scanId }: { scanId: string }) {
 
         <section className="border-t border-[#1E2C44] py-6">
           <h2 className="sx-h2">Scanner outcomes</h2>
-          {scannerResults.length > 0 ? (
-            <ul className="mt-3 space-y-3 text-sm text-[#CBD5E1]">
-              {scannerResults.map((scanner, index) => (
-                <li key={`${scanner.scanner}-${index}`} className="flex min-w-0 flex-col gap-1.5 min-[480px]:flex-row min-[480px]:items-start min-[480px]:justify-between">
-                  <span className="min-w-0 font-medium break-words">{scanner.scanner}
-                    {scanner.error && <span className="mt-1 block font-normal text-[13px] text-[#94A3B8]">{scanner.error}</span>}
-                  </span>
-                  <ScannerStatusBadge status={scanner.status} />
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <div className="mt-3 grid grid-cols-1 gap-6 lg:grid-cols-2 [&>*]:min-w-0">
-              <div>
-                <h3 className="text-sm font-semibold">Checks performed</h3>
+          <p className="mt-1 text-sm break-words text-[#94A3B8]">
+            Actual statuses reported by the backend for this scan.
+            {report.ai_status ? ` AI explanations: ${report.ai_status}.` : ''}
+          </p>
+          <div className="mt-4">
+            <ScannerOutcomeCards scanners={scannerResults} />
+          </div>
+          <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2 [&>*]:min-w-0">
+            <div>
+              <h3 className="text-sm font-semibold">Checks performed</h3>
+              {report.checks_performed.length > 0 ? (
                 <ul className="mt-2 space-y-2 text-sm text-[#CBD5E1]">
                   {report.checks_performed.map((c) => (
-                    <li key={c} className="flex min-w-0 gap-2.5 break-words"><CheckCircle2 size={16} className="mt-0.5 shrink-0 text-emerald-400" aria-hidden /> {c}</li>
+                    <li key={c} className="flex min-w-0 gap-2.5 break-words"><CheckCircle2 size={16} className="mt-0.5 shrink-0 text-emerald-400" aria-hidden /> <span className="min-w-0 flex-1">{c}</span></li>
                   ))}
                 </ul>
-              </div>
-              <div>
-                <h3 className="text-sm font-semibold">Checks not performed</h3>
+              ) : <p className="mt-2 text-sm text-[#94A3B8]">No completed checks were recorded.</p>}
+            </div>
+            <div>
+              <h3 className="text-sm font-semibold">Checks not performed</h3>
+              {report.checks_not_performed.length > 0 ? (
                 <ul className="mt-2 space-y-2 text-sm text-[#CBD5E1]">
                   {report.checks_not_performed.map((c) => (
-                    <li key={c} className="flex min-w-0 gap-2.5 break-words"><XCircle size={16} className="mt-0.5 shrink-0 text-[#94A3B8]" aria-hidden /> {c}</li>
+                    <li key={c} className="flex min-w-0 gap-2.5 break-words"><XCircle size={16} className="mt-0.5 shrink-0 text-[#94A3B8]" aria-hidden /> <span className="min-w-0 flex-1">{c}</span></li>
                   ))}
                 </ul>
-              </div>
+              ) : <p className="mt-2 text-sm text-[#94A3B8]">None recorded.</p>}
             </div>
-          )}
+          </div>
         </section>
 
         {report.limitations.length > 0 && <section className="border-t border-[#1E2C44] pt-6">
@@ -223,6 +273,12 @@ export function Report({ scanId }: { scanId: string }) {
             {report.limitations.map((l) => <li key={l} className="break-words">{l}</li>)}
           </ul>
         </section>}
+
+        <footer className="mt-6 border-t border-[#1E2C44] pt-5 text-[13px] leading-relaxed break-words text-[#5B6B85]">
+          SHIELD-X is an AI-assisted assessment tool: scanners detect findings and AI only
+          explains them. This report does not guarantee that the application is completely
+          secure and is not a replacement for a professional security audit.
+        </footer>
       </Card>
 
       <div className="no-print mt-6 flex flex-col gap-2.5 min-[430px]:flex-row min-[430px]:flex-wrap">
