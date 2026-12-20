@@ -15,6 +15,8 @@ RUN python3 -m venv /opt/semgrep-venv \
     && /opt/semgrep-venv/bin/pip install --no-cache-dir semgrep==1.190.0
 
 ENV PATH="/opt/semgrep-venv/bin:${PATH}"
+ENV SEMGREP_BIN="/opt/semgrep-venv/bin/semgrep"
+ENV GITLEAKS_BIN="/usr/local/bin/gitleaks"
 
 # Install pinned Gitleaks release
 ARG GITLEAKS_VERSION=8.30.1
@@ -54,4 +56,5 @@ ENV NODE_ENV=production
 EXPOSE 5000
 
 CMD ["npm", "start"]
+
 

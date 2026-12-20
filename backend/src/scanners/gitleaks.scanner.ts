@@ -1,4 +1,4 @@
-
+﻿
 import { spawn } from "node:child_process";
 import {
   ScannerInput,
@@ -24,7 +24,7 @@ function executeGitleaks(
 ): Promise<GitleaksFinding[]> {
   return new Promise((resolve, reject) => {
     const child = spawn(
-      "gitleaks",
+      process.env.GITLEAKS_BIN || "/usr/local/bin/gitleaks",
       [
         "dir",
         "--no-banner",
@@ -85,7 +85,7 @@ function executeGitleaks(
     child.on("error", (error) => {
       finish(
         new Error(
-          "Gitleaks CLI is unavailable. Install Gitleaks first."
+          `Gitleaks CLI could not start: ${error.message}`
         )
       );
     });
@@ -178,3 +178,4 @@ export async function runGitleaksScanner(
     };
   }
 }
+

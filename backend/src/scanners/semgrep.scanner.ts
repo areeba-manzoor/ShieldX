@@ -1,4 +1,4 @@
-import { spawn } from "node:child_process";
+﻿import { spawn } from "node:child_process";
 import type {
   ScannerInput,
   ScannerResult,
@@ -52,7 +52,7 @@ function executeSemgrep(
 ): Promise<SemgrepOutput> {
   return new Promise((resolve, reject) => {
     const child = spawn(
-      process.env.SEMGREP_BIN || "semgrep",
+      process.env.SEMGREP_BIN || "/opt/semgrep-venv/bin/semgrep",
       [
         "scan",
         "--config",
@@ -107,10 +107,10 @@ function executeSemgrep(
       stderr += data.toString().slice(0, 5000);
     });
 
-    child.on("error", () => {
+    child.on("error", (error) => {
       finish(
         new Error(
-          "Semgrep CLI is unavailable. Install Semgrep first."
+          `Semgrep CLI could not start: ${error.message}`
         )
       );
     });
@@ -192,3 +192,4 @@ export async function runSemgrepScanner(
     };
   }
 }
+

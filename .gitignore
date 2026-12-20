@@ -66,8 +66,6 @@ web_modules/
 .yarn-integrity
 
 # dotenv environment variable files
-.env
-.env.*
 !.env.example
 
 # parcel-bundler cache (https://parceljs.org/)
@@ -157,8 +155,6 @@ vite.config.ts.timestamp-*
 .nx/migrate-runs
 
 # ShieldX - Environment files
-.env
-.env.*
 !.env.example
 
 # Frontend and Backend dependencies
@@ -184,3 +180,4 @@ Thumbs.db
 
 # Local database migration history
 .shieldx-migrations.json
+config.bat
