@@ -1,10 +1,11 @@
 import { useRef, useState, type FormEvent } from 'react';
-import { Info, LoaderCircle, Lock, ScanSearch, ShieldCheck } from 'lucide-react';
+import { Info, Lock, ScanSearch, ShieldCheck } from 'lucide-react';
 import { createProject, DATA_MODE, SUPPORTED_HOSTS, validateRepositoryUrl } from '../lib/api';
 import { navigate } from '../lib/router';
 import {
   Button, Card, Checkbox, ConfirmDialog, Field, Input, PageHeading, useToast,
 } from '../components/ui';
+import { ScanProcessingOverlay, type ProcessingPhase } from '../components/ScanExperience';
 
 export function NewScan() {
   const toast = useToast();
@@ -13,6 +14,9 @@ export function NewScan() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [processing, setProcessing] = useState<ProcessingPhase | null>(null);
+  const [processingError, setProcessingError] = useState<string | null>(null);
+  const [startedAt, setStartedAt] = useState<number | null>(null);
   const submitting = useRef(false);
 
   const urlCheck = repoUrl.trim() ? validateRepositoryUrl(repoUrl) : null;
@@ -40,16 +44,22 @@ export function NewScan() {
     submitting.current = true;
     setBusy(true);
     setErrors({});
+    setProcessingError(null);
+    setStartedAt(Date.now());
+    setConfirmOpen(false);
+    setProcessing('processing');
     try {
       const result = await createProject({
         repository_url: repoUrl.trim(),
       });
       toast('success', 'Scan completed. Results are ready.');
-      setConfirmOpen(false);
+      setProcessing(null);
       navigate(`/scan/${result.data.scan_project_id}/progress`);
     } catch (err) {
-      setConfirmOpen(false);
-      setErrors({ form: err instanceof Error ? err.message : 'Could not submit the scan.' });
+      const message = err instanceof Error ? err.message : 'Could not submit the scan.';
+      setErrors({ form: message });
+      setProcessingError(message);
+      setProcessing('failed');
     } finally {
       submitting.current = false;
       setBusy(false);
@@ -122,18 +132,21 @@ export function NewScan() {
             <dl className="space-y-2 rounded-xl border border-[#1E2C44] bg-[#0D1423] p-4">
               <div><dt className="sx-meta">Repository</dt><dd className="font-mono text-[13px] break-all text-[#F1F5F9]">{repoUrl.trim()}</dd></div>
             </dl>
-            {busy ? (
-              <p role="status" aria-live="polite" className="flex items-start gap-2.5 rounded-[10px] border border-cyan-500/30 bg-cyan-500/8 px-3.5 py-3 text-[13px] text-cyan-100">
-                <LoaderCircle size={16} className="mt-0.5 shrink-0 animate-spin" aria-hidden />
-                <span>Scanning your repository. This may take several minutes. Results will appear after the backend finishes.</span>
-              </p>
-            ) : (
-              <p className="text-[13px] text-[#94A3B8]">
-                You confirmed you own this repository or have explicit permission to scan it. The scan runs synchronously; no live pipeline progress is available.
-              </p>
-            )}
+            <p className="text-[13px] text-[#94A3B8]">
+              You confirmed you own this repository or have explicit permission to scan it. The scan runs synchronously; no live pipeline progress is available.
+            </p>
           </div>
         )} busyLabel="Scanning…" />
+
+      <ScanProcessingOverlay
+        open={processing !== null}
+        phase={processing ?? 'processing'}
+        repositoryUrl={repoUrl.trim()}
+        projectName={projectName}
+        startedAt={startedAt}
+        error={processingError}
+        onDismissFailure={() => { setProcessing(null); setProcessingError(null); }}
+      />
     </div>
   );
 }

@@ -252,6 +252,17 @@ export function sampleReportFor(scan: ProjectScan, findings: Finding[]): Report 
       'Manual code review or penetration testing — not performed',
       'Infrastructure, cloud, and network configuration review — not performed',
     ],
+    scanners: scan.scan_status === 'Failed'
+      ? [
+        { scanner: 'semgrep', status: 'failed', error: 'Scanner did not complete for this sample record.' },
+        { scanner: 'gitleaks', status: 'skipped' },
+        { scanner: 'npm-audit', status: 'skipped' },
+      ]
+      : [
+        { scanner: 'semgrep', status: 'completed' },
+        { scanner: 'gitleaks', status: 'completed' },
+        { scanner: 'npm-audit', status: 'completed' },
+      ],
     limitations: [
       'Findings reflect the checks performed at scan time; code changed after the scan is not covered.',
       'Static scanning cannot detect every vulnerability; runtime and configuration issues may be missed.',
